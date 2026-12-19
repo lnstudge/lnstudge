@@ -283,7 +283,9 @@ function renderProject(p) {
 // ---------- toolkit strip ----------
 function renderStack(cfg) {
   const W = 1200, H = 92;
-  let x = 196;
+  const widths = cfg.stack.map((t) => textW(t.name, 15, 500) + 44);
+  const total = widths.reduce((a, b) => a + b, 0) + 10 * (widths.length - 1);
+  let x = Math.max(196, 196 + (W - 40 - 196 - total) / 2);
   const chips = cfg.stack.map((t) => {
     const w = textW(t.name, 15, 500) + 44;
     const out = `<rect x="${x}" y="26" width="${w}" height="40" rx="20" fill="#FFFFFF" fill-opacity=".045" stroke="#FFFFFF" stroke-opacity=".08"/><circle cx="${x + 20}" cy="46" r="5" fill="${t.color}"/><text x="${x + 32}" y="51" font-size="15" font-weight="500" fill="${C.text}">${esc(t.name)}</text>`;
