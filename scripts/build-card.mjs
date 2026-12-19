@@ -67,11 +67,11 @@ const DRIFT = `.drift1{animation:d1 14s ease-in-out infinite}.drift2{animation:d
 @keyframes d1{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,30px)}}
 @keyframes d2{0%,100%{transform:translate(0,0)}50%{transform:translate(70px,-25px)}}`;
 
-// Studge mark: white rounded tile, a ring and a bold S.
-const mark = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s / 48})">
-  <rect width="48" height="48" rx="12" fill="${C.mark}"/>
-  <path d="M33.5 14.5A13 13 0 1 0 37 24" fill="none" stroke="${C.ink}" stroke-width="4.5" stroke-linecap="round"/>
-  <text x="24" y="31" text-anchor="middle" font-size="20" font-weight="800" fill="${C.ink}" font-family="${SANS}">S</text>
+// Studge mark: the real logo (assets/studge-logo-180.png, from the studge.in site) on a white rounded tile.
+const LOGO = (await readFile(resolve(dirname(fileURLToPath(import.meta.url)), "..", "assets", "studge-logo-180.png"))).toString("base64");
+const mark = (x, y, s) => `<g transform="translate(${x},${y})">
+  <rect width="${s}" height="${s}" rx="${(s * 0.25).toFixed(1)}" fill="#FFFFFF"/>
+  <image x="${(s * 0.08).toFixed(1)}" y="${(s * 0.08).toFixed(1)}" width="${(s * 0.84).toFixed(1)}" height="${(s * 0.84).toFixed(1)}" href="data:image/png;base64,${LOGO}"/>
 </g>`;
 
 // ---------- data ----------
