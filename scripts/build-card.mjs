@@ -1,422 +1,329 @@
 #!/usr/bin/env node
-// Studge card generator: builds assets/studge-card.svg from GitHub contribution data
-// and refreshes the "shipped lately" line in README.md.
+// Studge profile generator.
+// Builds the SVGs used by README.md:
+//   assets/studge-card.svg   live activity card (refreshed by the GitHub Action every 6 hours)
+//   assets/hero.svg          name banner
+//   assets/project-*.svg     "Currently building" cards
+//   assets/stack.svg         toolkit strip
+//   assets/link-*.svg        link buttons
+// Everything comes from studge.config.json. No dependencies: Node 18+.
 //
-// Usage:
-//   GH_TOKEN=... node scripts/build-card.mjs            # live data from GitHub
-//   node scripts/build-card.mjs --sample                  # fake data, for testing
-//   node scripts/build-card.mjs --sample --mood napping   # force a mood (napping|warming|building|zone|fire)
-//   node scripts/build-card.mjs --out preview/x.svg       # write somewhere else
-//
-// No dependencies: needs Node 18+ (built-in fetch).
+//   GH_TOKEN=... node scripts/build-card.mjs                 live data from GitHub
+//   node scripts/build-card.mjs --sample [--mood zone]       fake data, for testing
+//   node scripts/build-card.mjs --sample --outdir preview    write somewhere else
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
-const flag = (name) => args.includes(`--${name}`);
-const opt = (name, fallback) => {
-  const i = args.indexOf(`--${name}`);
-  return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
-};
+const flag = (n) => args.includes(`--${n}`);
+const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 
-// ---------- palette (matches the Studge X cover) ----------
+// ---------- design tokens (match the Studge X cover) ----------
 const C = {
-  bg: "#0B1324",
-  panel: "#0A1122",
-  border: "#22304D",
-  gold: "#F2C468",
-  goldDim: "#8A6E35",
-  wood: "#C99A45",
-  cream: "#F4EBD8",
-  text: "#E6EAF2",
-  muted: "#8B97AD",
-  slate: "#2B3A5A",
-  ink: "#060A14",
-  cheek: "#E9A07A",
-  leaf: "#7FC48A",
+  bg1: "#0A1020", bg2: "#111D3A", line: "#22304D", tile: "#FFFFFF",
+  gold: "#F2C468", gold2: "#E0A84A", text: "#FFFFFF", soft: "#C5CEDF", muted: "#8E9AB2", ink: "#0B1324",
 };
-const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono','DejaVu Sans Mono',monospace";
-
-// ---------- data ----------
-async function gql(token, query, variables) {
-  const res = await fetch("https://api.github.com/graphql", {
-    method: "POST",
-    headers: { Authorization: `bearer ${token}`, "Content-Type": "application/json", "User-Agent": "studge-card" },
-    body: JSON.stringify({ query, variables }),
-  });
-  const json = await res.json();
-  if (!res.ok || json.errors) throw new Error(`GraphQL error: ${JSON.stringify(json.errors || json)}`);
-  return json.data;
-}
-
-async function fetchCalendar(token, login) {
-  const to = new Date();
-  const from = new Date(to.getTime() - 364 * 864e5);
-  const data = await gql(
-    token,
-    `query($login:String!,$from:DateTime!,$to:DateTime!){
-      user(login:$login){
-        contributionsCollection(from:$from,to:$to){
-          contributionCalendar{ weeks{ contributionDays{ date contributionCount } } }
-        }
-      }
-    }`,
-    { login, from: from.toISOString(), to: to.toISOString() },
-  );
-  if (!data.user) throw new Error(`GitHub user "${login}" not found`);
-  return data.user.contributionsCollection.contributionCalendar.weeks
-    .flatMap((w) => w.contributionDays)
-    .map((d) => ({ date: d.date, count: d.contributionCount }));
-}
-
-async function fetchMergedPRs(token, login) {
-  try {
-    const q = encodeURIComponent(`author:${login} is:pr is:merged is:public`);
-    const res = await fetch(`https://api.github.com/search/issues?q=${q}&sort=updated&order=desc&per_page=10`, {
-      headers: { Authorization: `bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "studge-card" },
-    });
-    if (!res.ok) return [];
-    const json = await res.json();
-    // Skip housekeeping PRs (dependency bumps, chores) so the line shows real features.
-    const boring = /^(chore|build|ci|deps|fix\(deps\)|bump\b)|\bbump\b|dependabot/i;
-    return (json.items || []).filter((it) => !boring.test(it.title) && it.user?.type !== "Bot").map((it) => ({
-      name: `${it.repository_url.split("/").pop()}: ${it.title}`,
-      url: it.html_url,
-    }));
-  } catch {
-    return [];
-  }
-}
-
-// Deterministic fake year of activity, ending today, for local tests.
-function sampleCalendar(mood) {
-  const days = [];
-  const today = new Date();
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 364; i >= 0; i--) {
-    const d = new Date(today.getTime() - i * 864e5);
-    let count = rnd() < 0.72 ? Math.floor(rnd() * 7) + 1 : 0;
-    if (i < 12) count = Math.floor(rnd() * 6) + 2; // recent streak
-    days.push({ date: d.toISOString().slice(0, 10), count });
-  }
-  const recent = { napping: 0, warming: 0.5, building: 1.6, zone: 3.6, fire: 7 }[mood];
-  if (recent !== undefined) {
-    for (let i = 0; i < 7; i++) {
-      const idx = days.length - 1 - i;
-      days[idx].count = mood === "napping" ? 0 : mood === "warming" ? (i < 3 ? 1 : 0) : Math.max(1, Math.round(recent * (0.6 + rnd() * 0.8)));
-    }
-    if (mood === "napping") for (let i = 7; i < 10; i++) days[days.length - 1 - i].count = 0;
-  }
-  return days;
-}
-
-// ---------- stats ----------
-function computeStats(days, weeklyGoal) {
-  const last = days.length - 1;
-  const week = days.slice(-7);
-  const weekTotal = week.reduce((s, d) => s + d.count, 0);
-
-  // Current streak: today doesn't break it until the day is over.
-  let i = days[last].count > 0 ? last : last - 1;
-  let streak = 0;
-  while (i >= 0 && days[i].count > 0) { streak++; i--; }
-
-  let best = 0, run = 0;
-  for (const d of days) { run = d.count > 0 ? run + 1 : 0; best = Math.max(best, run); }
-
-  const year = days[last].date.slice(0, 4);
-  const yearTotal = days.filter((d) => d.date.startsWith(year)).reduce((s, d) => s + d.count, 0);
-
-  let mood;
-  if (weekTotal === 0) mood = "napping";
-  else if (weekTotal < 5) mood = "warming";
-  else if (weekTotal < 15) mood = "building";
-  else if (weekTotal < 30) mood = "zone";
-  else mood = "fire";
-
-  return {
-    week, weekTotal, streak, best, yearTotal, year, mood,
-    level: Math.max(1, Math.floor(Math.sqrt(yearTotal))),
-    progress: Math.min(1, weekTotal / Math.max(1, weeklyGoal)),
-    date: days[last].date,
-  };
-}
-
-const MOODS = {
-  napping: { label: "NAPPING", note: "commit to wake me" },
-  warming: { label: "WARMING UP", note: "booting up" },
-  building: { label: "BUILDING", note: "steady progress" },
-  zone: { label: "IN THE ZONE", note: "keyboard is smoking" },
-  fire: { label: "ON FIRE", note: "shipping at warp speed" },
-};
-
-// ---------- svg helpers ----------
+const SANS = "Inter,'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif";
+const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace";
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// Rough text width for Inter / Segoe UI, used only to size pills.
+const textW = (s, px, weight = 600) => [...String(s)].reduce((w, ch) => w + (/[il.,:;'|!]/.test(ch) ? 0.3 : /[mwMW@]/.test(ch) ? 0.88 : /[A-Z0-9]/.test(ch) ? 0.66 : ch === " " ? 0.28 : 0.56), 0) * px * (weight >= 600 ? 1.04 : 1);
+const REDUCED = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}";
 
-// Pixel sprite: rows of characters, each mapped to a colour ('.' is empty). Runs are merged into one rect.
-function sprite(rows, palette, ox, oy, P) {
-  let out = "";
-  rows.forEach((row, r) => {
-    let c = 0;
-    while (c < row.length) {
-      const ch = row[c];
-      let end = c;
-      while (end + 1 < row.length && row[end + 1] === ch) end++;
-      if (ch !== "." && palette[ch]) {
-        out += `<rect x="${ox + c * P}" y="${oy + r * P}" width="${(end - c + 1) * P}" height="${P}" fill="${palette[ch]}"/>`;
-      }
-      c = end + 1;
-    }
-  });
-  return out;
-}
-
-// ---------- the card ----------
-function renderCard(s, cfg) {
-  const W = 880, H = 320, P = 6;
-  const mood = MOODS[s.mood];
-  const asleep = s.mood === "napping";
-  const fire = s.mood === "fire";
-
-  // Scene box
-  const SX = 20, SY = 52, SW = 310, SH = 232;
-  const ox = 124, oy = 72; // mascot grid origin (col 0, row 0)
-  const at = (c, r) => [ox + c * P, oy + r * P];
-
-  const head = [
-    ".......gg.......",
-    ".......gg.......",
-    "........o.......",
-    "..oooooooooooo..",
-    ".occcccccccccco.",
-    ".occcccccccccco.",
-    ".occcccccccccco.",
-    ".occcccccccccco.",
-    ".occcccccccccco.",
-    ".ocpcccoocccpco.",
-    ".occcccccccccco.",
-    ".occcccccccccco.",
-    ".occcccccccccco.",
-    ".occcccccccccco.",
-    ".occcccccccccco.",
-    ".occcccccccccco.",
-    ".occcccccccccco.",
-    ".occcccccccccco.",
-    "..oooooooooooo..",
-  ];
-  const headPal = { g: "url(#ant)", o: C.ink, c: C.cream, p: C.cheek };
-  // eyes sit at cols 4-5 and 10-11, rows 6-7
-  const eyeOpenRects = sprite(["wk....wk", "kk....kk"], { w: "#FFFFFF", k: C.ink }, ...at(4, 6), P);
-  const eyeClosedRects = sprite(["......", "kk....kk"], { k: C.ink }, ...at(4, 6), P);
-
-  // Laptop lid seen from behind, with a pixel "S" (the Studge mark)
-  const S = [".kkkk.", "kk..kk", "kk....", ".kkkk.", "....kk", "kk..kk", ".kkkk."];
-  const lid = [
-    "o".repeat(10),
-    "o" + "c".repeat(8) + "o",
-    ...S.map((r) => "oc" + r.replace(/\./g, "c") + "co"),
-    "o".repeat(10),
-  ];
-  const lidPal = { o: C.ink, c: C.cream, k: C.bg };
-
-  // Plant grows with the streak
-  const stage = s.streak >= 14 ? 4 : s.streak >= 7 ? 3 : s.streak >= 3 ? 2 : s.streak >= 1 ? 1 : 0;
-  const plantRows = [
-    [],
-    ["......", "......", "......", "......", "......", ".l....", "..l..."],
-    ["......", "......", "......", "l.....", ".l..l.", "..ll..", "..l..."],
-    ["......", ".l..l.", "ll.ll.", ".lll..", "..l.l.", "..ll..", "..l..."],
-    ["..ff..", ".fyyf.", "..ff..", "l.l.l.", "lllll.", "..ll..", "..l..."],
-  ][stage];
-  const plant = plantRows.length
-    ? `<g class="sway">${sprite(plantRows, { l: C.leaf, f: C.gold, y: C.cream }, ...at(-8, 11), P)}</g>`
-    : "";
-  const pot = sprite(["kkkkkk", ".kddk.", ".kddk.", "..kk.."].map((r) => r), { k: C.goldDim, d: "#5A4524" }, ...at(-8, 18), P);
-
-  const mug = sprite(["cccc.", "ccccg", "cccc.", ".cc.."], { c: C.cream, g: C.gold }, ...at(21, 18), P);
-  const steam = asleep ? "" : [0, 1, 2].map((i) => {
-    const [x, y] = at(21.5 + i, 16);
-    return `<rect class="steam" style="animation-delay:${i * 0.6}s" x="${x}" y="${y}" width="${P / 2}" height="${P}" fill="${C.muted}"/>`;
-  }).join("");
-
-  // 7-day pixel bars
-  const maxDay = Math.max(1, ...s.week.map((d) => d.count));
-  const BX = 724, BY = 188, BW = 14, BGAP = 4, BH = 8, BMAX = 9;
-  const dayNames = ["S", "M", "T", "W", "T", "F", "S"];
-  const bars = s.week.map((d, i) => {
-    const n = d.count === 0 ? 0 : Math.max(1, Math.round((d.count / maxDay) * BMAX));
-    const x = BX + i * (BW + BGAP);
-    let col = `<rect x="${x}" y="${BY - BMAX * (BH + 2)}" width="${BW}" height="${BMAX * (BH + 2)}" fill="${C.panel}"/>`;
-    for (let b = 0; b < n; b++) {
-      col += `<rect class="blk" style="animation-delay:${0.9 + i * 0.08 + b * 0.04}s" x="${x}" y="${BY - (b + 1) * (BH + 2)}" width="${BW}" height="${BH}" fill="${i === 6 ? C.gold : C.goldDim}"/>`;
-    }
-    if (n === 0) col += `<rect x="${x}" y="${BY - 3}" width="${BW}" height="2" fill="${C.slate}"/>`;
-    const wd = dayNames[new Date(d.date + "T00:00:00Z").getUTCDay()];
-    col += `<text x="${x + BW / 2}" y="${BY + 16}" text-anchor="middle" font-size="10" fill="${i === 6 ? C.gold : C.muted}">${wd}</text>`;
-    return col;
-  }).join("");
-
-  // Build bar (weekly goal)
-  const SEG = 20, filled = Math.round(s.progress * SEG);
-  const buildBar = Array.from({ length: SEG }, (_, i) => {
-    const x = 472 + i * 11;
-    const on = i < filled;
-    return `<rect ${on ? `class="seg" style="animation-delay:${1.2 + i * 0.05}s"` : ""} x="${x}" y="${218}" width="8" height="14" fill="${on ? C.gold : C.slate}"/>`;
-  }).join("");
-
-  // Stat rows
-  const row = (y, label, value, extra, delay) =>
-    `<g class="in" style="animation-delay:${delay}s"><text x="362" y="${y}" font-size="12" fill="${C.muted}" letter-spacing="1">${label}</text>` +
-    `<text x="472" y="${y}" font-size="15" fill="${C.text}" font-weight="700">${value}${extra ? `<tspan dx="8" font-size="12" font-weight="400" fill="${C.muted}">${extra}</tspan>` : ""}</text></g>`;
-
-  const plural = (n, w) => `${n.toLocaleString("en-US")} ${w}${n === 1 ? "" : "s"}`;
-  const updated = new Date(s.date + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-
-  // Popups rising from the laptop
-  const popWords = fire ? ["+1", "</>", "+1", "ship!"] : ["+1", "</>", "+1"];
-  const pops = asleep ? "" : popWords.map((w, i) => {
-    const [x, y] = at(i % 2 ? 15 : -1, 9);
-    return `<text class="pop" style="animation-delay:${i * (fire ? 0.6 : 0.9)}s;animation-duration:${fire ? 2.4 : 2.7}s" x="${x}" y="${y}" font-size="12" font-weight="700" fill="${C.gold}">${esc(w)}</text>`;
-  }).join("");
-  const zzz = asleep ? ["z", "Z", "z"].map((w, i) => {
-    const [x, y] = at(14 + i, 2 - i);
-    return `<text class="pop" style="animation-delay:${i * 1}s;animation-duration:3s" x="${x}" y="${y}" font-size="${12 + i * 3}" font-weight="700" fill="${C.cream}">${w}</text>`;
-  }).join("") : "";
-
-  // Background twinkles
-  const twinkles = [[40, 70], [300, 78], [64, 150], [288, 140], [240, 64], [92, 96], [312, 200], [34, 228]]
-    .map(([x, y], i) => `<rect class="tw" style="animation-delay:${(i * 0.7) % 3}s" x="${x}" y="${y}" width="3" height="3" fill="${i % 3 ? C.muted : C.gold}"/>`)
-    .join("");
-
-  const [hlx, hly] = at(1, 15);
-  const [hrx, hry] = at(13, 15);
-  const [lidx, lidy] = at(3, 11);
-  const [basex, basey] = at(0, 21);
-  const deskY = oy + 22 * P;
-
-  const css = `
-    .in{animation:fadeIn .5s ease-out both}
-    .blk,.seg{animation:fadeIn .25s steps(2) both}
-    .bob{animation:bob ${asleep ? "3.2s" : fire ? ".6s" : "1.1s"} steps(2) infinite}
-    .hl{animation:type ${fire ? ".22s" : ".34s"} steps(1) infinite}
-    .hr{animation:type ${fire ? ".22s" : ".34s"} steps(1) infinite;animation-delay:${fire ? ".11s" : ".17s"}}
-    .eo{animation:blinkO 4.2s steps(1) infinite}
-    .ec{opacity:0;animation:blinkC 4.2s steps(1) infinite}
-    .pop{opacity:0;animation:pop 2.7s ease-out infinite}
-    .steam{opacity:0;animation:steam 1.8s steps(3) infinite}
-    .tw{animation:tw 3s steps(2) infinite}
-    .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.6s ease-in-out infinite}
-    .live{animation:tw 1.6s steps(1) infinite}
-    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-    @keyframes bob{0%{transform:translateY(0)}50%{transform:translateY(-${asleep ? 2 : 3}px)}}
-    @keyframes type{0%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-    @keyframes blinkO{0%,93%{opacity:1}94%,97%{opacity:0}98%{opacity:1}}
-    @keyframes blinkC{0%,93%{opacity:0}94%,97%{opacity:1}98%{opacity:0}}
-    @keyframes pop{0%{opacity:0;transform:translateY(0)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(-38px)}}
-    @keyframes steam{0%{opacity:0;transform:translateY(0)}40%{opacity:.7}100%{opacity:0;transform:translateY(-14px)}}
-    @keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
-    @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-    @media (prefers-reduced-motion:reduce){*{animation:none!important}}`;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="t d">
-<title id="t">Studge card for @${esc(cfg.username)}</title>
-<desc id="d">Mood ${mood.label}. ${plural(s.weekTotal, "contribution")} in the last 7 days, ${s.streak}-day streak, ${plural(s.yearTotal, "contribution")} in ${s.year}. Status: ${esc(cfg.status)}.</desc>
-<style>${css}</style>
+function frame(W, H, body, { css = "", title = "", desc = "", glow = true } = {}) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"${title ? ` aria-label="${esc(title)}"` : ""}>
+${title ? `<title>${esc(title)}</title>` : ""}${desc ? `<desc>${esc(desc)}</desc>` : ""}
+<style>${css}${REDUCED}</style>
 <defs>
-  <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#FFFFFF" opacity=".035"/></pattern>
-  <linearGradient id="ant" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${asleep ? C.goldDim : C.gold}"/><stop offset="1" stop-color="${C.goldDim}"/></linearGradient>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.bg1}"/><stop offset="1" stop-color="${C.bg2}"/></linearGradient>
+  <radialGradient id="gGold"><stop offset="0" stop-color="${C.gold}" stop-opacity=".32"/><stop offset="1" stop-color="${C.gold}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gBlue"><stop offset="0" stop-color="#4C6FFF" stop-opacity=".22"/><stop offset="1" stop-color="#4C6FFF" stop-opacity="0"/></radialGradient>
+  <linearGradient id="goldFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7D58C"/><stop offset="1" stop-color="${C.gold2}"/></linearGradient>
+  <clipPath id="clip"><rect width="${W}" height="${H}" rx="22"/></clipPath>
 </defs>
-<g font-family="${MONO}">
-  <rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="14" fill="${C.bg}" stroke="${C.border}"/>
-  <rect x="0" y="0" width="${W}" height="3" rx="1.5" fill="${C.gold}"/>
-
-  <!-- title bar -->
-  <rect x="20" y="17" width="8" height="8" fill="${C.gold}"/>
-  <rect x="34" y="17" width="8" height="8" fill="${C.cream}"/>
-  <rect x="48" y="17" width="8" height="8" fill="${C.slate}"/>
-  <text x="68" y="25" font-size="13" fill="${C.gold}" font-weight="700">studge.sys<tspan fill="${C.muted}" font-weight="400"> / @${esc(cfg.username)}</tspan></text>
-  <rect class="live" x="${W - 76}" y="18" width="7" height="7" fill="${C.gold}"/>
-  <text x="${W - 20}" y="25" font-size="11" fill="${C.muted}" text-anchor="end" letter-spacing="1">LIVE</text>
-  <rect x="20" y="38" width="${W - 40}" height="1" fill="${C.border}"/>
-
-  <!-- scene -->
-  <rect x="${SX}" y="${SY}" width="${SW}" height="${SH}" rx="8" fill="${C.panel}" stroke="${C.border}"/>
-  ${twinkles}
-  <g class="bob">
-    ${sprite(head, headPal, ox, oy, P)}
-    <g class="${asleep ? "" : "eo"}">${asleep ? "" : eyeOpenRects}</g>
-    <g class="${asleep ? "" : "ec"}">${eyeClosedRects}</g>
-  </g>
-  ${pops}${zzz}
-  ${asleep ? sprite(["kk"], { k: C.cream }, ...at(1, 15), P) + sprite(["kk"], { k: C.cream }, ...at(13, 15), P)
-    : `<rect class="hl" x="${hlx}" y="${hly}" width="${2 * P}" height="${P}" fill="${C.cream}" stroke="${C.ink}" stroke-width="2"/>
-  <rect class="hr" x="${hrx}" y="${hry}" width="${2 * P}" height="${P}" fill="${C.cream}" stroke="${C.ink}" stroke-width="2"/>`}
-  ${sprite(lid, lidPal, lidx, lidy, P)}
-  <rect x="${basex}" y="${basey}" width="${16 * P}" height="${P}" fill="${C.slate}"/>
-  ${plant}${pot}${mug}${steam}
-  <rect x="${SX + 18}" y="${deskY}" width="${SW - 36}" height="8" fill="${C.wood}"/>
-  <rect x="${SX + 18}" y="${deskY + 8}" width="${SW - 36}" height="3" fill="${C.goldDim}"/>
-  <rect x="${SX + 34}" y="${deskY + 11}" width="8" height="${SY + SH - deskY - 48}" fill="${C.goldDim}"/>
-  <rect x="${SX + SW - 42}" y="${deskY + 11}" width="8" height="${SY + SH - deskY - 48}" fill="${C.goldDim}"/>
-  <text x="${SX + SW / 2}" y="${SY + SH - 16}" text-anchor="middle" font-size="11" fill="${C.muted}" letter-spacing="1">STUDGE BOT<tspan fill="${C.gold}" font-weight="700" dx="10">LV ${s.level}</tspan></text>
-  <rect x="${SX}" y="${SY}" width="${SW}" height="${SH}" rx="8" fill="url(#scan)"/>
-
-  <!-- stats -->
-  <rect x="346" y="${SY}" width="${W - 366}" height="${SH}" rx="8" fill="${C.panel}" stroke="${C.border}"/>
-  <text x="362" y="76" font-size="12" fill="${C.muted}" class="in"><tspan fill="${C.gold}">$</tspan> studge status --user ${esc(cfg.username)}</text>
-  ${row(106, "MOOD", `<tspan fill="${C.gold}">${mood.label}</tspan>`, mood.note, 0.2)}
-  ${row(134, "THIS WEEK", plural(s.weekTotal, "contribution"), "", 0.35)}
-  ${row(162, "STREAK", `${s.streak} ${s.streak === 1 ? "day" : "days"}`, `best ${s.best}`, 0.5)}
-  ${row(190, "THIS YEAR", plural(s.yearTotal, "contribution"), "", 0.65)}
-  <text x="${BX}" y="76" font-size="10" fill="${C.muted}" letter-spacing="1">LAST 7 DAYS</text>
-  ${bars}
-  <g class="in" style="animation-delay:.8s"><text x="362" y="230" font-size="12" fill="${C.muted}" letter-spacing="1">WEEK GOAL</text></g>
-  ${buildBar}
-  <text x="${472 + SEG * 11 + 6}" y="230" font-size="12" fill="${C.text}" font-weight="700" class="in" style="animation-delay:1.4s">${Math.round(s.progress * 100)}%<tspan fill="${C.muted}" font-weight="400"> of ${cfg.weeklyGoal}</tspan></text>
-  <rect x="362" y="246" width="${W - 398}" height="1" fill="${C.border}"/>
-  <text x="362" y="270" font-size="14" fill="${C.text}" class="in" style="animation-delay:1.6s"><tspan fill="${C.gold}" font-weight="700">&gt;</tspan> ${esc(cfg.status)}<tspan fill="${C.gold}">_<animate attributeName="fill-opacity" values="1;0" dur="1s" calcMode="discrete" repeatCount="indefinite"/></tspan></text>
-
-  <!-- footer -->
-  <text x="22" y="306" font-size="11" fill="${C.muted}">updated ${updated} · refreshes every 6h from GitHub</text>
-  <text x="${W - 22}" y="306" font-size="12" fill="${C.gold}" font-weight="700" text-anchor="end">studge.in</text>
+<g clip-path="url(#clip)" font-family="${SANS}">
+  <rect width="${W}" height="${H}" fill="url(#bg)"/>
+  ${glow ? `<circle class="drift1" cx="${W * 0.86}" cy="${H * 0.05}" r="${Math.max(W, H) * 0.32}" fill="url(#gGold)"/>
+  <circle class="drift2" cx="${W * 0.12}" cy="${H * 1.05}" r="${Math.max(W, H) * 0.34}" fill="url(#gBlue)"/>` : ""}
+  ${body}
 </g>
+<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="21.5" fill="none" stroke="#FFFFFF" stroke-opacity=".09" stroke-width="1.5"/>
 </svg>
 `;
 }
+const DRIFT = `.drift1{animation:d1 14s ease-in-out infinite}.drift2{animation:d2 18s ease-in-out infinite}
+@keyframes d1{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,30px)}}
+@keyframes d2{0%,100%{transform:translate(0,0)}50%{transform:translate(70px,-25px)}}`;
 
-// ---------- README "shipped lately" ----------
-async function updateReadme(items) {
-  const path = resolve(ROOT, "README.md");
-  let md;
-  try { md = await readFile(path, "utf8"); } catch { return; }
-  const line = items.length ? `**Shipped lately:** ${items.map((i) => `[${i.name.replace(/[[\]]/g, "")}](${i.url})`).join(" · ")}` : "";
-  const next = md.replace(/(<!-- studge:shipped:start -->)[\s\S]*?(<!-- studge:shipped:end -->)/, `$1\n${line}\n$2`);
-  if (next !== md) await writeFile(path, next);
+// Studge mark: white rounded tile, a ring and a bold S.
+const mark = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s / 48})">
+  <rect width="48" height="48" rx="12" fill="#FFFFFF"/>
+  <path d="M33.5 14.5A13 13 0 1 0 37 24" fill="none" stroke="${C.ink}" stroke-width="4.5" stroke-linecap="round"/>
+  <text x="24" y="31" text-anchor="middle" font-size="20" font-weight="800" fill="${C.ink}" font-family="${SANS}">S</text>
+</g>`;
+
+// ---------- data ----------
+async function fetchCalendar(token, login) {
+  const to = new Date(), from = new Date(to.getTime() - 364 * 864e5);
+  const res = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: { Authorization: `bearer ${token}`, "Content-Type": "application/json", "User-Agent": "studge-card" },
+    body: JSON.stringify({
+      query: `query($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){contributionsCollection(from:$from,to:$to){contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}`,
+      variables: { login, from: from.toISOString(), to: to.toISOString() },
+    }),
+  });
+  const json = await res.json();
+  if (!res.ok || json.errors || !json.data?.user) throw new Error(`GitHub API error: ${JSON.stringify(json.errors || json)}`);
+  return json.data.user.contributionsCollection.contributionCalendar.weeks.flatMap((w) => w.contributionDays).map((d) => ({ date: d.date, count: d.contributionCount }));
+}
+
+function sampleCalendar(mood) {
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const days = [], today = new Date();
+  for (let i = 364; i >= 0; i--) {
+    let count = rnd() < 0.7 ? Math.floor(rnd() * 9) + 1 : 0;
+    if (i < 9) count = Math.floor(rnd() * 7) + 2;
+    days.push({ date: new Date(today.getTime() - i * 864e5).toISOString().slice(0, 10), count });
+  }
+  const set = { napping: () => 0, warming: (i) => (i < 3 ? 1 : 0), building: () => 1 + Math.floor(rnd() * 2), zone: () => 2 + Math.floor(rnd() * 4), fire: () => 6 + Math.floor(rnd() * 8) }[mood];
+  if (set) for (let i = 0; i < 7; i++) days[days.length - 1 - i].count = set(i);
+  return days;
+}
+
+function computeStats(days) {
+  const last = days.length - 1;
+  const weekTotal = days.slice(-7).reduce((s, d) => s + d.count, 0);
+  let i = days[last].count > 0 ? last : last - 1, streak = 0;
+  while (i >= 0 && days[i].count > 0) { streak++; i--; }
+  let best = 0, run = 0;
+  for (const d of days) { run = d.count ? run + 1 : 0; best = Math.max(best, run); }
+  const year = days[last].date.slice(0, 4);
+  const yearTotal = days.filter((d) => d.date.startsWith(year)).reduce((s, d) => s + d.count, 0);
+  const mood = weekTotal === 0 ? "napping" : weekTotal < 5 ? "warming" : weekTotal < 15 ? "building" : weekTotal < 30 ? "zone" : "fire";
+  return { weekTotal, streak, best, year, yearTotal, mood, month: days.slice(-30), date: days[last].date };
+}
+const MOODS = {
+  napping: ["Recharging", "a quiet week"],
+  warming: ["Warming up", "getting back into it"],
+  building: ["Building", "steady progress"],
+  zone: ["In the zone", "shipping most days"],
+  fire: ["On fire", "shipping at full speed"],
+};
+
+// ---------- activity card ----------
+function smoothPath(pts, clampY) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    if (clampY) { c1[1] = Math.min(Math.max(c1[1], clampY[0]), clampY[1]); c2[1] = Math.min(Math.max(c2[1], clampY[0]), clampY[1]); }
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+
+function renderCard(s, cfg) {
+  const W = 1200, H = 430;
+  const [moodLabel, moodNote] = MOODS[s.mood];
+  const fmt = (n) => n.toLocaleString("en-US");
+  const tile = (x, y, label, big, unit, sub, delay, gold = false) => `
+  <g class="up" style="animation-delay:${delay}s">
+    <rect x="${x}" y="${y}" width="252" height="126" rx="16" fill="#FFFFFF" fill-opacity=".035" stroke="#FFFFFF" stroke-opacity=".07"/>
+    <text x="${x + 22}" y="${y + 34}" font-size="12" font-weight="600" letter-spacing="1.6" fill="${C.muted}">${label}</text>
+    <text x="${x + 22}" y="${y + 82}" font-size="${gold ? 32 : 42}" font-weight="800" letter-spacing="-1" fill="${gold ? C.gold : C.text}">${big}${unit ? `<tspan dx="8" font-size="15" font-weight="500" letter-spacing="0" fill="${C.soft}">${unit}</tspan>` : ""}</text>
+    <text x="${x + 22}" y="${y + 108}" font-size="13" fill="${C.muted}">${sub}</text>
+  </g>`;
+
+  // chart
+  const PX = 592, PY = 112, PW = 560, PH = 270;
+  const cx0 = PX + 28, cx1 = PX + PW - 28, cy0 = PY + 76, cy1 = PY + PH - 46;
+  // 3-day moving average keeps the trend line calm instead of spiky
+  const smooth = s.month.map((d, i, a) => { const w = a.slice(Math.max(0, i - 1), i + 2); return w.reduce((t, x) => t + x.count, 0) / w.length; });
+  const sMax = Math.max(2, ...smooth);
+  const pts = smooth.map((v, i) => [cx0 + (i * (cx1 - cx0)) / (smooth.length - 1), cy1 - (v / sMax) * (cy1 - cy0)]);
+  const line = smoothPath(pts, [cy0 - 6, cy1]);
+  const area = `${line} L${cx1},${cy1} L${cx0},${cy1} Z`;
+  const lp = pts[pts.length - 1];
+  const monthTotal = s.month.reduce((a, d) => a + d.count, 0);
+  const dShort = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const grid = [0, 0.5, 1].map((f) => `<line x1="${cx0}" x2="${cx1}" y1="${(cy1 - f * (cy1 - cy0)).toFixed(1)}" y2="${(cy1 - f * (cy1 - cy0)).toFixed(1)}" stroke="#FFFFFF" stroke-opacity="${f ? 0.05 : 0.1}"/>`).join("");
+
+  const pillText = `Now shipping ${cfg.status}`;
+  const pw = textW(pillText, 14) + 52;
+  const updated = new Date(s.date + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+  const css = `${DRIFT}
+.up{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.draw{animation:draw 1.8s .5s cubic-bezier(.4,0,.2,1) both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.fade{animation:fade 1.2s 1.2s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.ping{transform-box:fill-box;transform-origin:center;animation:ping 2s ease-out infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}`;
+
+  const body = `
+  ${mark(48, 36, 40)}
+  <text x="104" y="54" font-size="21" font-weight="700" fill="${C.text}">Live activity</text>
+  <text x="104" y="76" font-size="13" fill="${C.muted}">@${esc(cfg.username)} on GitHub</text>
+  <g class="up" style="animation-delay:.2s">
+    <rect x="${W - 48 - pw}" y="38" width="${pw}" height="38" rx="19" fill="${C.gold}" fill-opacity=".1" stroke="${C.gold}" stroke-opacity=".4"/>
+    <circle class="ping" cx="${W - 48 - pw + 22}" cy="57" r="4" fill="${C.gold}"/>
+    <circle cx="${W - 48 - pw + 22}" cy="57" r="4" fill="${C.gold}"/>
+    <text x="${W - 48 - pw + 36}" y="62" font-size="14" font-weight="600" fill="${C.gold}">${esc(pillText)}</text>
+  </g>
+  ${tile(48, 112, "THIS WEEK", fmt(s.weekTotal), s.weekTotal === 1 ? "contribution" : "contributions", "last 7 days", 0.1)}
+  ${tile(316, 112, "STREAK", s.streak, s.streak === 1 ? "day" : "days", `best ${s.best} in the past year`, 0.2)}
+  ${tile(48, 256, `IN ${s.year}`, fmt(s.yearTotal), s.yearTotal === 1 ? "contribution" : "contributions", `since Jan 1, ${s.year}`, 0.3)}
+  ${tile(316, 256, "MOOD", moodLabel, "", moodNote, 0.4, true)}
+  <g class="up" style="animation-delay:.3s">
+    <rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="16" fill="#FFFFFF" fill-opacity=".035" stroke="#FFFFFF" stroke-opacity=".07"/>
+    <text x="${PX + 28}" y="${PY + 40}" font-size="16" font-weight="700" fill="${C.text}">Last 30 days</text>
+    <text x="${PX + PW - 28}" y="${PY + 40}" text-anchor="end" font-size="14" font-weight="600" fill="${C.soft}">${fmt(monthTotal)} contributions</text>
+  </g>
+  ${grid}
+  <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.gold}" stop-opacity=".35"/><stop offset="1" stop-color="${C.gold}" stop-opacity="0"/></linearGradient>
+  <path class="fade" d="${area}" fill="url(#area)"/>
+  <path class="draw" d="${line}" fill="none" stroke="${C.gold}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/>
+  <g class="fade">
+    <circle class="ping" cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="5" fill="${C.gold}"/>
+    <circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="5.5" fill="${C.gold}" stroke="${C.bg1}" stroke-width="2.5"/>
+  </g>
+  <text x="${cx0}" y="${PY + PH - 18}" font-size="12" fill="${C.muted}">${dShort(s.month[0].date)}</text>
+  <text x="${cx1}" y="${PY + PH - 18}" text-anchor="end" font-size="12" fill="${C.muted}">Today</text>
+  <text x="48" y="${H - 22}" font-size="12" fill="${C.muted}">Updated ${updated} · refreshes every 6 hours from GitHub</text>
+  <text x="${W - 48}" y="${H - 22}" text-anchor="end" font-size="13" font-weight="700" fill="${C.gold}">studge.in</text>`;
+
+  return frame(W, H, body, {
+    css,
+    title: `Live GitHub activity for @${cfg.username}`,
+    desc: `${s.weekTotal} contributions in the last 7 days, ${s.streak}-day streak (best ${s.best}), ${s.yearTotal} contributions in ${s.year}. Mood: ${moodLabel}. Now shipping ${cfg.status}.`,
+  });
+}
+
+// ---------- hero ----------
+function renderHero(cfg) {
+  const W = 1200, H = 340;
+  const words = cfg.building || [cfg.status];
+  const n = words.length, per = 3; // seconds per word
+  const css = `${DRIFT}
+.up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.bar{transform-box:fill-box;transform-origin:left;animation:bar 1s .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.float{animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.w{opacity:0;animation:w ${n * per}s linear infinite}
+.w0{opacity:1}
+@keyframes w{0%{opacity:0;transform:translateY(8px)}${(4).toFixed(0)}%,${(100 / n - 4).toFixed(1)}%{opacity:1;transform:translateY(0)}${(100 / n).toFixed(1)}%,100%{opacity:0;transform:translateY(-8px)}}
+.cur{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}`;
+  const rotating = words.map((w, i) => `<text class="w${i ? "" : " w0"}" style="animation-delay:${i * per}s" x="64" y="296" font-size="24" font-weight="700" fill="${C.gold}">${esc(w)}</text>`).join("");
+
+  const K = "#8FB0FF", S = C.gold, P = C.soft, N = "#7FD1A0";
+  const code = [
+    [[K, "const "], [C.text, "lakshmi"], [P, " = {"]],
+    [[P, "  role: "], [S, '"full stack dev"'], [P, ","]],
+    [[P, "  brand: "], [S, '"Studge"'], [P, ","]],
+    [[P, "  shipping: ["], [S, '"HoverCSS"'], [P, ","]],
+    [[S, '             "Studge Pass"'], [P, "],"]],
+    [[P, "  coffee: "], [N, "Infinity"]],
+    [[P, "};"]],
+  ].map((parts, i) => `<text x="836" y="${128 + i * 24}" font-family="${MONO}" font-size="15" xml:space="preserve">${parts.map(([c, t]) => `<tspan fill="${c}">${esc(t)}</tspan>`).join("")}</text>`).join("");
+
+  const pattern = `<pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#FFFFFF" fill-opacity=".07"/></pattern>`;
+  const body = `<defs>${pattern}</defs>
+  <rect width="${W}" height="${H}" fill="url(#dots)"/>
+  <g class="up">${mark(64, 50, 44)}
+    <text x="122" y="80" font-size="15" font-weight="800" letter-spacing="5" fill="${C.gold}">STUDGE</text></g>
+  <g class="up" style="animation-delay:.12s"><text x="62" y="164" font-size="58" font-weight="800" letter-spacing="-1.5" fill="${C.text}">${esc(cfg.name)}</text></g>
+  <rect class="bar" x="64" y="186" width="84" height="5" rx="2.5" fill="url(#goldFill)"/>
+  <g class="up" style="animation-delay:.25s"><text x="64" y="230" font-size="20" font-weight="500" fill="${C.soft}">${cfg.roles.map(esc).join(`<tspan fill="${C.gold}" dx="10" dy="0">·</tspan><tspan dx="10">`) + "</tspan>".repeat(cfg.roles.length - 1)}</text></g>
+  <text x="64" y="266" font-size="12" font-weight="700" letter-spacing="2.4" fill="${C.muted}">CURRENTLY BUILDING</text>
+  ${rotating}
+  <g class="float">
+    <rect x="808" y="58" width="340" height="232" rx="18" fill="#0A1226" fill-opacity=".85" stroke="#FFFFFF" stroke-opacity=".1"/>
+    <circle cx="832" cy="82" r="5" fill="#FF6B6B" fill-opacity=".85"/><circle cx="850" cy="82" r="5" fill="${C.gold}"/><circle cx="868" cy="82" r="5" fill="#7FD1A0" fill-opacity=".85"/>
+    <text x="1128" y="87" text-anchor="end" font-family="${MONO}" font-size="12" fill="${C.muted}">studge.ts</text>
+    <line x1="808" x2="1148" y1="100" y2="100" stroke="#FFFFFF" stroke-opacity=".07"/>
+    ${code}
+    <rect class="cur" x="856" y="${128 + 6 * 24 - 13}" width="9" height="17" rx="1.5" fill="${C.gold}"/>
+  </g>`;
+  return frame(W, H, body, { css, title: `${cfg.name}: ${cfg.roles.join(", ")}` });
+}
+
+// ---------- project cards ----------
+const ICONS = {
+  cursor: `<path d="M17 13 L17 35 L22.5 29.5 L26.5 38 L30.5 36.2 L26.6 27.8 L34 27.8 Z" fill="${C.ink}" stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round"/>`,
+  lock: `<rect x="14" y="22" width="20" height="15" rx="3.5" fill="${C.ink}"/><path d="M18 22v-4a6 6 0 0 1 12 0v4" fill="none" stroke="${C.ink}" stroke-width="3.2"/><circle cx="24" cy="29" r="2.4" fill="#F7D58C"/>`,
+  globe: `<circle cx="24" cy="24" r="10.5" fill="none" stroke="${C.ink}" stroke-width="2.8"/><ellipse cx="24" cy="24" rx="4.5" ry="10.5" fill="none" stroke="${C.ink}" stroke-width="2.4"/><line x1="13.5" y1="24" x2="34.5" y2="24" stroke="${C.ink}" stroke-width="2.4"/>`,
+};
+function renderProject(p) {
+  const W = 400, H = 220;
+  let x = 28;
+  const chips = p.tags.map((t, i) => {
+    const w = textW(t, 12) + 24, out = `<rect x="${x}" y="176" width="${w}" height="26" rx="13" fill="${i ? "#FFFFFF" : C.gold}" fill-opacity="${i ? 0.06 : 0.12}"/><text x="${x + w / 2}" y="193" text-anchor="middle" font-size="12" font-weight="600" fill="${i ? C.soft : C.gold}">${esc(t)}</text>`;
+    x += w + 8; return out;
+  }).join("");
+  const body = `
+  <rect x="28" y="28" width="48" height="48" rx="13" fill="url(#goldFill)"/>
+  <g transform="translate(28,28)">${ICONS[p.icon] || ICONS.globe}</g>
+  <path d="M352 44 L368 28 M356 28 L368 28 L368 40" fill="none" stroke="${C.muted}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="28" y="114" font-size="25" font-weight="800" letter-spacing="-.4" fill="${C.text}">${esc(p.name)}</text>
+  ${p.lines.map((l, i) => `<text x="28" y="${142 + i * 20}" font-size="15" fill="${C.soft}">${esc(l)}</text>`).join("")}
+  ${chips}`;
+  return frame(W, H, body, { css: DRIFT, title: `${p.name}: ${p.lines.join(" ")}` });
+}
+
+// ---------- toolkit strip ----------
+function renderStack(cfg) {
+  const W = 1200, H = 92;
+  let x = 196;
+  const chips = cfg.stack.map((t) => {
+    const w = textW(t.name, 15, 500) + 44;
+    const out = `<rect x="${x}" y="26" width="${w}" height="40" rx="20" fill="#FFFFFF" fill-opacity=".045" stroke="#FFFFFF" stroke-opacity=".08"/><circle cx="${x + 20}" cy="46" r="5" fill="${t.color}"/><text x="${x + 32}" y="51" font-size="15" font-weight="500" fill="${C.text}">${esc(t.name)}</text>`;
+    x += w + 10; return out;
+  }).join("");
+  const body = `<text x="44" y="52" font-size="12" font-weight="700" letter-spacing="2.4" fill="${C.gold}">MY TOOLKIT</text>${chips}`;
+  return frame(W, H, body, { css: "", glow: false, title: `Toolkit: ${cfg.stack.map((s) => s.name).join(", ")}` });
+}
+
+// ---------- link buttons ----------
+function renderLink(l) {
+  const W = 300, H = 64;
+  const tw = textW(l.label, 17);
+  const x0 = (W - (tw + 30)) / 2;
+  const arrow = `<path d="M${x0 + tw + 14} ${H / 2 + 6} L${x0 + tw + 26} ${H / 2 - 6} M${x0 + tw + 17} ${H / 2 - 6} L${x0 + tw + 26} ${H / 2 - 6} L${x0 + tw + 26} ${H / 2 + 3}" fill="none" stroke="${l.primary ? C.ink : C.gold}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(l.label)}">
+<defs><linearGradient id="goldFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7D58C"/><stop offset="1" stop-color="${C.gold2}"/></linearGradient></defs>
+<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${(H - 2) / 2}" fill="${l.primary ? "url(#goldFill)" : C.bg1}" stroke="${l.primary ? "none" : C.gold}" stroke-opacity=".55" stroke-width="1.5"/>
+<text x="${x0}" y="${H / 2 + 6}" font-family="${SANS}" font-size="17" font-weight="700" fill="${l.primary ? C.ink : C.text}">${esc(l.label)}</text>
+${arrow}
+</svg>
+`;
 }
 
 // ---------- main ----------
 const cfg = JSON.parse(await readFile(resolve(ROOT, "studge.config.json"), "utf8"));
 cfg.username = process.env.GH_LOGIN || cfg.username;
-cfg.weeklyGoal = cfg.weeklyGoal || 30;
+const days = flag("sample")
+  ? sampleCalendar(opt("mood"))
+  : await fetchCalendar(process.env.GH_TOKEN || process.env.GITHUB_TOKEN || (() => { throw new Error("Set GH_TOKEN (or run with --sample)"); })(), cfg.username);
 
-let days, prs = [];
-if (flag("sample")) {
-  days = sampleCalendar(opt("mood"));
-} else {
-  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
-  if (!token) throw new Error("Set GH_TOKEN (or run with --sample)");
-  days = await fetchCalendar(token, cfg.username);
-  prs = await fetchMergedPRs(token, cfg.username);
-}
-
-const stats = computeStats(days, cfg.weeklyGoal);
-const out = resolve(ROOT, opt("out", "assets/studge-card.svg"));
-await mkdir(dirname(out), { recursive: true });
-await writeFile(out, renderCard(stats, cfg));
-// Your own picks from studge.config.json first, then up to 2 recent public merged PRs.
-if (!flag("sample")) await updateReadme([...(cfg.shipped || []), ...prs.slice(0, 2)]);
-console.log(`Wrote ${out}: mood=${stats.mood} week=${stats.weekTotal} streak=${stats.streak} best=${stats.best} ${stats.year}=${stats.yearTotal}`);
+const out = resolve(ROOT, opt("outdir", "assets"));
+await mkdir(out, { recursive: true });
+const stats = computeStats(days);
+const files = {
+  "studge-card.svg": renderCard(stats, cfg),
+  "hero.svg": renderHero(cfg),
+  "stack.svg": renderStack(cfg),
+  ...Object.fromEntries(cfg.projects.map((p) => [`project-${p.slug}.svg`, renderProject(p)])),
+  ...Object.fromEntries(cfg.links.map((l) => [`link-${l.slug}.svg`, renderLink(l)])),
+};
+for (const [name, svg] of Object.entries(files)) await writeFile(join(out, name), svg);
+console.log(`Wrote ${Object.keys(files).length} files to ${out}: mood=${stats.mood} week=${stats.weekTotal} streak=${stats.streak} best=${stats.best} ${stats.year}=${stats.yearTotal}`);

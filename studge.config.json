@@ -1,10 +1,47 @@
 {
   "username": "lnstudge",
-  "status": "shipping HoverCSS",
-  "weeklyGoal": 30,
-  "shipped": [
-    { "name": "HoverCSS", "url": "https://hovercss.com" },
-    { "name": "Studge Pass", "url": "https://github.com/lnstudge/Studge-Pass" },
-    { "name": "studge.in", "url": "https://studge.in" }
+  "name": "Lakshmi Narayanan S",
+  "roles": ["Full stack developer", "Technical consultant", "Technical writer"],
+  "status": "HoverCSS",
+  "building": ["HoverCSS", "Studge Pass", "studge.in"],
+  "projects": [
+    {
+      "slug": "hovercss",
+      "name": "HoverCSS",
+      "url": "https://hovercss.com",
+      "icon": "cursor",
+      "lines": ["Inspect and copy any element's CSS", "right from your browser."],
+      "tags": ["Browser extension", "JavaScript"]
+    },
+    {
+      "slug": "studge-pass",
+      "name": "Studge Pass",
+      "url": "https://github.com/lnstudge/Studge-Pass",
+      "icon": "lock",
+      "lines": ["Open-source password and passkey", "manager, end-to-end encrypted."],
+      "tags": ["Rust", "Open source"]
+    },
+    {
+      "slug": "studge-in",
+      "name": "studge.in",
+      "url": "https://studge.in",
+      "icon": "globe",
+      "lines": ["My portfolio, writing and", "everything I build under Studge."],
+      "tags": ["Portfolio", "Blog"]
+    }
+  ],
+  "stack": [
+    { "name": "JavaScript", "color": "#F1E05A" },
+    { "name": "TypeScript", "color": "#3178C6" },
+    { "name": "Rust", "color": "#DEA584" },
+    { "name": "Kotlin", "color": "#A97BFF" },
+    { "name": "PHP", "color": "#7A86B8" },
+    { "name": "HTML", "color": "#E34C26" },
+    { "name": "CSS", "color": "#9B6BD6" }
+  ],
+  "links": [
+    { "slug": "site", "label": "studge.in", "url": "https://studge.in", "primary": true },
+    { "slug": "x", "label": "@lnstudge on X", "url": "https://x.com/lnstudge" },
+    { "slug": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/in/lnstudge/" }
   ]
 }
