@@ -28,7 +28,7 @@ const PALETTES = {
   mono: { bg1: "#0D1117", tile2: "#161B22", line: "#30363D", gold: "#F0F6FC", text: "#F0F6FC", soft: "#C9D1D9", muted: "#8B949E", ink: "#0D1117", mark: "#FFFFFF" },
   teal: { bg1: "#0F1618", tile2: "#152024", line: "#243338", gold: "#2EC4A6", text: "#EEF5F3", soft: "#B7C9C5", muted: "#7E9692", ink: "#0F1618", mark: "#EEF5F3" },
   terracotta: { bg1: "#191311", tile2: "#221A17", line: "#3A2C27", gold: "#E07A5F", text: "#F7EEE9", soft: "#D6C4BA", muted: "#9E887E", ink: "#191311", mark: "#F7EEE9" },
-  indigo: { bg1: "#0E0D16", tile2: "#171624", line: "#2C2A45", gold: "#8B7CF6", text: "#F2F0FF", soft: "#C9C4EE", muted: "#8A85AE", ink: "#0E0D16", mark: "#F2F0FF" },
+  indigo: { bg1: "#0E0D16", tile2: "#171624", line: "#2C2A45", gold: "#8B7CF6", text: "#F2F0FF", soft: "#C9C4EE", muted: "#A8A3C9", ink: "#0E0D16", mark: "#F2F0FF" },
 };
 const CFG0 = JSON.parse(await readFile(resolve(dirname(fileURLToPath(import.meta.url)), "..", "studge.config.json"), "utf8"));
 const P0 = PALETTES[(() => { const i = process.argv.indexOf("--palette"); return i >= 0 ? process.argv[i + 1] : CFG0.palette; })()] || PALETTES.mono;
@@ -210,7 +210,8 @@ function renderCard(s, cfg) {
   <text x="${cx0}" y="${PY + PH - 18}" font-size="12" fill="${C.muted}">${dShort(s.month[0].date)}</text>
   <text x="${cx1}" y="${PY + PH - 18}" text-anchor="end" font-size="12" fill="${C.muted}">Today</text>
   <text x="48" y="${H - 22}" font-size="12" fill="${C.muted}">Updated ${updated} · refreshes every 6 hours from GitHub</text>
-  <text x="${W - 48}" y="${H - 22}" text-anchor="end" font-size="13" font-weight="700" fill="${C.gold}">studge.in</text>`;
+  <text x="${W - 70}" y="${H - 21}" text-anchor="end" font-size="15" font-weight="700" fill="${SX.amber}">studge.in</text>
+  <path d="M${W - 62} ${H - 22} L${W - 51} ${H - 33} M${W - 59} ${H - 33} L${W - 51} ${H - 33} L${W - 51} ${H - 25}" fill="none" stroke="${SX.amber}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
 
   return frame(W, H, body, {
     css,
@@ -239,7 +240,7 @@ function renderHero(cfg) {
   const rotating = words.map((w, i) => `<text class="w${i ? "" : " w0"}" style="animation-delay:${i * per}s" x="64" y="296" font-size="24" font-weight="700" fill="${C.gold}">${esc(w)}</text>`).join("");
 
   // Editor-style syntax colours for the code window
-  const K = SX.violet, V = SX.sky, KEY = SX.pink, S = SX.green, P = "#8A85AE", N = SX.amber;
+  const K = SX.violet, V = SX.sky, KEY = SX.pink, S = SX.green, P = "#A8A3C9", N = SX.amber;
   const code = [
     [[K, "const "], [V, "lakshmi"], [P, " = {"]],
     [[KEY, "  role"], [P, ": "], [S, '"full stack dev"'], [P, ","]],
