@@ -22,9 +22,10 @@ const flag = (n) => args.includes(`--${n}`);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 
 // ---------- design tokens (match the Studge X cover) ----------
+// Monochrome, to match the black-and-white Studge mark. "gold" is the accent slot, now white.
 const C = {
-  bg1: "#0A1020", bg2: "#111D3A", line: "#22304D", tile: "#FFFFFF",
-  gold: "#F2C468", gold2: "#E0A84A", text: "#FFFFFF", soft: "#C5CEDF", muted: "#8E9AB2", ink: "#0B1324",
+  bg1: "#0D1117", bg2: "#0D1117", line: "#30363D", tile: "#FFFFFF",
+  gold: "#F0F6FC", gold2: "#F0F6FC", text: "#F0F6FC", soft: "#C9D1D9", muted: "#8B949E", ink: "#0D1117",
 };
 const SANS = "Inter,'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif";
 const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace";
@@ -33,7 +34,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const textW = (s, px, weight = 600) => [...String(s)].reduce((w, ch) => w + (/[il.,:;'|!]/.test(ch) ? 0.3 : /[mwMW@]/.test(ch) ? 0.88 : /[A-Z0-9]/.test(ch) ? 0.66 : ch === " " ? 0.28 : 0.56), 0) * px * (weight >= 600 ? 1.04 : 1);
 const REDUCED = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}";
 
-function frame(W, H, body, { css = "", title = "", desc = "", glow = true } = {}) {
+function frame(W, H, body, { css = "", title = "", desc = "", glow = false } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"${title ? ` aria-label="${esc(title)}"` : ""}>
 ${title ? `<title>${esc(title)}</title>` : ""}${desc ? `<desc>${esc(desc)}</desc>` : ""}
 <style>${css}${REDUCED}</style>
@@ -41,7 +42,7 @@ ${title ? `<title>${esc(title)}</title>` : ""}${desc ? `<desc>${esc(desc)}</desc
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.bg1}"/><stop offset="1" stop-color="${C.bg2}"/></linearGradient>
   <radialGradient id="gGold"><stop offset="0" stop-color="${C.gold}" stop-opacity=".32"/><stop offset="1" stop-color="${C.gold}" stop-opacity="0"/></radialGradient>
   <radialGradient id="gBlue"><stop offset="0" stop-color="#4C6FFF" stop-opacity=".22"/><stop offset="1" stop-color="#4C6FFF" stop-opacity="0"/></radialGradient>
-  <linearGradient id="goldFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7D58C"/><stop offset="1" stop-color="${C.gold2}"/></linearGradient>
+  <linearGradient id="goldFill"><stop offset="0" stop-color="#F0F6FC"/></linearGradient>
   <clipPath id="clip"><rect width="${W}" height="${H}" rx="22"/></clipPath>
 </defs>
 <g clip-path="url(#clip)" font-family="${SANS}">
@@ -50,7 +51,7 @@ ${title ? `<title>${esc(title)}</title>` : ""}${desc ? `<desc>${esc(desc)}</desc
   <circle class="drift2" cx="${W * 0.12}" cy="${H * 1.05}" r="${Math.max(W, H) * 0.34}" fill="url(#gBlue)"/>` : ""}
   ${body}
 </g>
-<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="21.5" fill="none" stroke="#FFFFFF" stroke-opacity=".09" stroke-width="1.5"/>
+<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="21.5" fill="none" stroke="${C.line}" stroke-width="1.5"/>
 </svg>
 `;
 }
@@ -133,7 +134,7 @@ function renderCard(s, cfg) {
   const fmt = (n) => n.toLocaleString("en-US");
   const tile = (x, y, label, big, unit, sub, delay, gold = false) => `
   <g class="up" style="animation-delay:${delay}s">
-    <rect x="${x}" y="${y}" width="252" height="126" rx="16" fill="#FFFFFF" fill-opacity=".035" stroke="#FFFFFF" stroke-opacity=".07"/>
+    <rect x="${x}" y="${y}" width="252" height="126" rx="16" fill="#161B22" stroke="${C.line}"/>
     <text x="${x + 22}" y="${y + 34}" font-size="12" font-weight="600" letter-spacing="1.6" fill="${C.muted}">${label}</text>
     <text x="${x + 22}" y="${y + 82}" font-size="${gold ? 32 : 42}" font-weight="800" letter-spacing="-1" fill="${gold ? C.gold : C.text}">${big}${unit ? `<tspan dx="8" font-size="15" font-weight="500" letter-spacing="0" fill="${C.soft}">${unit}</tspan>` : ""}</text>
     <text x="${x + 22}" y="${y + 108}" font-size="13" fill="${C.muted}">${sub}</text>
@@ -172,7 +173,7 @@ function renderCard(s, cfg) {
   <text x="104" y="54" font-size="21" font-weight="700" fill="${C.text}">Live activity</text>
   <text x="104" y="76" font-size="13" fill="${C.muted}">@${esc(cfg.username)} on GitHub</text>
   <g class="up" style="animation-delay:.2s">
-    <rect x="${W - 48 - pw}" y="38" width="${pw}" height="38" rx="19" fill="${C.gold}" fill-opacity=".1" stroke="${C.gold}" stroke-opacity=".4"/>
+    <rect x="${W - 48 - pw}" y="38" width="${pw}" height="38" rx="19" fill="#FFFFFF" fill-opacity=".05" stroke="${C.line}"/>
     <circle class="ping" cx="${W - 48 - pw + 22}" cy="57" r="4" fill="${C.gold}"/>
     <circle cx="${W - 48 - pw + 22}" cy="57" r="4" fill="${C.gold}"/>
     <text x="${W - 48 - pw + 36}" y="62" font-size="14" font-weight="600" fill="${C.gold}">${esc(pillText)}</text>
@@ -182,13 +183,12 @@ function renderCard(s, cfg) {
   ${tile(48, 256, `IN ${s.year}`, fmt(s.yearTotal), s.yearTotal === 1 ? "contribution" : "contributions", `since Jan 1, ${s.year}`, 0.3)}
   ${tile(316, 256, "MOOD", moodLabel, "", moodNote, 0.4, true)}
   <g class="up" style="animation-delay:.3s">
-    <rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="16" fill="#FFFFFF" fill-opacity=".035" stroke="#FFFFFF" stroke-opacity=".07"/>
+    <rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="16" fill="#161B22" stroke="${C.line}"/>
     <text x="${PX + 28}" y="${PY + 40}" font-size="16" font-weight="700" fill="${C.text}">Last 30 days</text>
     <text x="${PX + PW - 28}" y="${PY + 40}" text-anchor="end" font-size="14" font-weight="600" fill="${C.soft}">${fmt(monthTotal)} contributions</text>
   </g>
   ${grid}
-  <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.gold}" stop-opacity=".35"/><stop offset="1" stop-color="${C.gold}" stop-opacity="0"/></linearGradient>
-  <path class="fade" d="${area}" fill="url(#area)"/>
+  <path class="fade" d="${area}" fill="#FFFFFF" fill-opacity=".06"/>
   <path class="draw" d="${line}" fill="none" stroke="${C.gold}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/>
   <g class="fade">
     <circle class="ping" cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="5" fill="${C.gold}"/>
@@ -225,7 +225,7 @@ function renderHero(cfg) {
 @keyframes blink{50%{opacity:0}}`;
   const rotating = words.map((w, i) => `<text class="w${i ? "" : " w0"}" style="animation-delay:${i * per}s" x="64" y="296" font-size="24" font-weight="700" fill="${C.gold}">${esc(w)}</text>`).join("");
 
-  const K = "#8FB0FF", S = C.gold, P = C.soft, N = "#7FD1A0";
+  const K = C.muted, S = C.text, P = C.muted, N = C.soft;
   const code = [
     [[K, "const "], [C.text, "lakshmi"], [P, " = {"]],
     [[P, "  role: "], [S, '"full stack dev"'], [P, ","]],
@@ -247,8 +247,8 @@ function renderHero(cfg) {
   <text x="64" y="266" font-size="12" font-weight="700" letter-spacing="2.4" fill="${C.muted}">CURRENTLY BUILDING</text>
   ${rotating}
   <g class="float">
-    <rect x="808" y="58" width="340" height="232" rx="18" fill="#0A1226" fill-opacity=".85" stroke="#FFFFFF" stroke-opacity=".1"/>
-    <circle cx="832" cy="82" r="5" fill="#FF6B6B" fill-opacity=".85"/><circle cx="850" cy="82" r="5" fill="${C.gold}"/><circle cx="868" cy="82" r="5" fill="#7FD1A0" fill-opacity=".85"/>
+    <rect x="808" y="58" width="340" height="232" rx="18" fill="#161B22" stroke="${C.line}"/>
+    <circle cx="832" cy="82" r="5" fill="${C.line}"/><circle cx="850" cy="82" r="5" fill="${C.line}"/><circle cx="868" cy="82" r="5" fill="${C.line}"/>
     <text x="1128" y="87" text-anchor="end" font-family="${MONO}" font-size="12" fill="${C.muted}">studge.ts</text>
     <line x1="808" x2="1148" y1="100" y2="100" stroke="#FFFFFF" stroke-opacity=".07"/>
     ${code}
@@ -260,14 +260,14 @@ function renderHero(cfg) {
 // ---------- project cards ----------
 const ICONS = {
   cursor: `<path d="M17 13 L17 35 L22.5 29.5 L26.5 38 L30.5 36.2 L26.6 27.8 L34 27.8 Z" fill="${C.ink}" stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round"/>`,
-  lock: `<rect x="14" y="22" width="20" height="15" rx="3.5" fill="${C.ink}"/><path d="M18 22v-4a6 6 0 0 1 12 0v4" fill="none" stroke="${C.ink}" stroke-width="3.2"/><circle cx="24" cy="29" r="2.4" fill="#F7D58C"/>`,
+  lock: `<rect x="14" y="22" width="20" height="15" rx="3.5" fill="${C.ink}"/><path d="M18 22v-4a6 6 0 0 1 12 0v4" fill="none" stroke="${C.ink}" stroke-width="3.2"/><circle cx="24" cy="29" r="2.4" fill="#FFFFFF"/>`,
   globe: `<circle cx="24" cy="24" r="10.5" fill="none" stroke="${C.ink}" stroke-width="2.8"/><ellipse cx="24" cy="24" rx="4.5" ry="10.5" fill="none" stroke="${C.ink}" stroke-width="2.4"/><line x1="13.5" y1="24" x2="34.5" y2="24" stroke="${C.ink}" stroke-width="2.4"/>`,
 };
 function renderProject(p) {
   const W = 400, H = 220;
   let x = 28;
   const chips = p.tags.map((t, i) => {
-    const w = textW(t, 12) + 24, out = `<rect x="${x}" y="176" width="${w}" height="26" rx="13" fill="${i ? "#FFFFFF" : C.gold}" fill-opacity="${i ? 0.06 : 0.12}"/><text x="${x + w / 2}" y="193" text-anchor="middle" font-size="12" font-weight="600" fill="${i ? C.soft : C.gold}">${esc(t)}</text>`;
+    const w = textW(t, 12) + 24, out = `<rect x="${x}" y="176" width="${w}" height="26" rx="13" fill="#FFFFFF" fill-opacity="${i ? 0.05 : 0.1}"/><text x="${x + w / 2}" y="193" text-anchor="middle" font-size="12" font-weight="600" fill="${i ? C.soft : C.gold}">${esc(t)}</text>`;
     x += w + 8; return out;
   }).join("");
   const body = `
@@ -288,7 +288,7 @@ function renderStack(cfg) {
   let x = Math.max(196, 196 + (W - 40 - 196 - total) / 2);
   const chips = cfg.stack.map((t) => {
     const w = textW(t.name, 15, 500) + 44;
-    const out = `<rect x="${x}" y="26" width="${w}" height="40" rx="20" fill="#FFFFFF" fill-opacity=".045" stroke="#FFFFFF" stroke-opacity=".08"/><circle cx="${x + 20}" cy="46" r="5" fill="${t.color}"/><text x="${x + 32}" y="51" font-size="15" font-weight="500" fill="${C.text}">${esc(t.name)}</text>`;
+    const out = `<rect x="${x}" y="26" width="${w}" height="40" rx="20" fill="#FFFFFF" fill-opacity=".045" stroke="#FFFFFF" stroke-opacity=".08"/><circle cx="${x + 20}" cy="46" r="4" fill="${C.muted}"/><text x="${x + 32}" y="51" font-size="15" font-weight="500" fill="${C.text}">${esc(t.name)}</text>`;
     x += w + 10; return out;
   }).join("");
   const body = `<text x="44" y="52" font-size="12" font-weight="700" letter-spacing="2.4" fill="${C.gold}">MY TOOLKIT</text>${chips}`;
@@ -302,8 +302,7 @@ function renderLink(l) {
   const x0 = (W - (tw + 30)) / 2;
   const arrow = `<path d="M${x0 + tw + 14} ${H / 2 + 6} L${x0 + tw + 26} ${H / 2 - 6} M${x0 + tw + 17} ${H / 2 - 6} L${x0 + tw + 26} ${H / 2 - 6} L${x0 + tw + 26} ${H / 2 + 3}" fill="none" stroke="${l.primary ? C.ink : C.gold}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(l.label)}">
-<defs><linearGradient id="goldFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7D58C"/><stop offset="1" stop-color="${C.gold2}"/></linearGradient></defs>
-<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${(H - 2) / 2}" fill="${l.primary ? "url(#goldFill)" : C.bg1}" stroke="${l.primary ? "none" : C.gold}" stroke-opacity=".55" stroke-width="1.5"/>
+<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${(H - 2) / 2}" fill="${l.primary ? C.text : C.bg1}" stroke="${l.primary ? "none" : C.line}" stroke-width="1.5"/>
 <text x="${x0}" y="${H / 2 + 6}" font-family="${SANS}" font-size="17" font-weight="700" fill="${l.primary ? C.ink : C.text}">${esc(l.label)}</text>
 ${arrow}
 </svg>
