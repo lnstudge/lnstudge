@@ -1,23 +1,20 @@
-<p align="center">
-  <a href="https://studge.in"><img src="./assets/hero.svg" width="100%" alt="Lakshmi Narayanan S: full stack developer, technical consultant and technical writer, building Studge"></a>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg">
+  <img src="./assets/header-light.svg" width="100%" alt="Lakshmi Narayanan S">
+</picture>
 
-<p align="center">
-  <img src="./assets/studge-card.svg" width="100%" alt="Live GitHub activity: contributions this week, current streak, contributions this year and the last 30 days">
-</p>
+I'm Lakshmi. I build web apps, browser extensions and developer tools under the name Studge, and I write about what I learn while making them. I also help businesses with their websites and the tech behind them.
 
-<p align="center">
-  <a href="https://hovercss.com"><img src="./assets/project-hovercss.svg" width="32%" alt="HoverCSS: inspect and copy any element's CSS right from your browser"></a>
-  <a href="https://github.com/lnstudge/Studge-Pass"><img src="./assets/project-studge-pass.svg" width="32%" alt="Studge Pass: open-source password and passkey manager"></a>
-  <a href="https://studge.in"><img src="./assets/project-studge-in.svg" width="32%" alt="studge.in: portfolio and writing"></a>
-</p>
+### Now
 
-<p align="center">
-  <img src="./assets/stack.svg" width="100%" alt="My toolkit: JavaScript, TypeScript, Rust, Kotlin, PHP, HTML, CSS">
-</p>
+- [HoverCSS](https://hovercss.com), a browser extension for inspecting and copying the CSS of anything on a page.
+- [Studge Pass](https://github.com/lnstudge/Studge-Pass), an open-source password and passkey manager in Rust. Still pre-alpha, built in public.
+- [studge.in](https://studge.in), my site, where the projects and the writing live.
 
-<p align="center">
-  <a href="https://studge.in"><img src="./assets/link-site.svg" height="52" alt="studge.in"></a>
-  <a href="https://x.com/lnstudge"><img src="./assets/link-x.svg" height="52" alt="@lnstudge on X"></a>
-  <a href="https://www.linkedin.com/in/lnstudge/"><img src="./assets/link-linkedin.svg" height="52" alt="LinkedIn"></a>
-</p>
+### Elsewhere
+
+[studge.in](https://studge.in) · [X](https://x.com/lnstudge) · [LinkedIn](https://www.linkedin.com/in/lnstudge/)
+
+<!-- live:start -->
+<sub>Contributions this year appear here after the first refresh.</sub>
+<!-- live:end -->
