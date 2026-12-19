@@ -75,12 +75,14 @@ async function fetchCalendar(token, login) {
 async function fetchMergedPRs(token, login) {
   try {
     const q = encodeURIComponent(`author:${login} is:pr is:merged is:public`);
-    const res = await fetch(`https://api.github.com/search/issues?q=${q}&sort=updated&order=desc&per_page=3`, {
+    const res = await fetch(`https://api.github.com/search/issues?q=${q}&sort=updated&order=desc&per_page=10`, {
       headers: { Authorization: `bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "studge-card" },
     });
     if (!res.ok) return [];
     const json = await res.json();
-    return (json.items || []).map((it) => ({
+    // Skip housekeeping PRs (dependency bumps, chores) so the line shows real features.
+    const boring = /^(chore|build|ci|deps|fix\(deps\)|bump\b)|\bbump\b|dependabot/i;
+    return (json.items || []).filter((it) => !boring.test(it.title) && it.user?.type !== "Bot").map((it) => ({
       name: `${it.repository_url.split("/").pop()}: ${it.title}`,
       url: it.html_url,
     }));
