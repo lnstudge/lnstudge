@@ -231,14 +231,15 @@ function renderHero(cfg) {
 @keyframes blink{50%{opacity:0}}`;
   const rotating = words.map((w, i) => `<text class="w${i ? "" : " w0"}" style="animation-delay:${i * per}s" x="64" y="296" font-size="24" font-weight="700" fill="${C.gold}">${esc(w)}</text>`).join("");
 
-  const K = C.muted, S = C.gold, P = C.soft, N = C.text;
+  // Editor-style syntax colours for the code window
+  const K = "#C792EA", V = "#7DD3FC", KEY = "#F9A8D4", S = "#86EFAC", P = "#8A85AE", N = "#FBBF24";
   const code = [
-    [[K, "const "], [C.text, "lakshmi"], [P, " = {"]],
-    [[P, "  role: "], [S, '"full stack dev"'], [P, ","]],
-    [[P, "  brand: "], [S, '"Studge"'], [P, ","]],
-    [[P, "  shipping: ["], [S, '"HoverCSS"'], [P, ","]],
+    [[K, "const "], [V, "lakshmi"], [P, " = {"]],
+    [[KEY, "  role"], [P, ": "], [S, '"full stack dev"'], [P, ","]],
+    [[KEY, "  brand"], [P, ": "], [S, '"Studge"'], [P, ","]],
+    [[KEY, "  shipping"], [P, ": ["], [S, '"HoverCSS"'], [P, ","]],
     [[S, '             "Studge Pass"'], [P, "],"]],
-    [[P, "  coffee: "], [N, "Infinity"]],
+    [[KEY, "  coffee"], [P, ": "], [N, "Infinity"]],
     [[P, "};"]],
   ].map((parts, i) => `<text x="836" y="${128 + i * 24}" font-family="${MONO}" font-size="15" xml:space="preserve">${parts.map(([c, t]) => `<tspan fill="${c}">${esc(t)}</tspan>`).join("")}</text>`).join("");
 
@@ -254,7 +255,7 @@ function renderHero(cfg) {
   ${rotating}
   <g class="float">
     <rect x="808" y="58" width="340" height="232" rx="18" fill="${C.tile2}" stroke="${C.line}"/>
-    <circle cx="832" cy="82" r="5" fill="${C.line}"/><circle cx="850" cy="82" r="5" fill="${C.line}"/><circle cx="868" cy="82" r="5" fill="${C.line}"/>
+    <circle cx="832" cy="82" r="5" fill="#FF5F57"/><circle cx="850" cy="82" r="5" fill="#FEBC2E"/><circle cx="868" cy="82" r="5" fill="#28C840"/>
     <text x="1128" y="87" text-anchor="end" font-family="${MONO}" font-size="12" fill="${C.muted}">studge.ts</text>
     <line x1="808" x2="1148" y1="100" y2="100" stroke="#FFFFFF" stroke-opacity=".07"/>
     ${code}
