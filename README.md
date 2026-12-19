@@ -16,5 +16,5 @@ I'm Lakshmi. I build web apps, browser extensions and developer tools under the 
 [studge.in](https://studge.in) · [X](https://x.com/lnstudge) · [LinkedIn](https://www.linkedin.com/in/lnstudge/)
 
 <!-- live:start -->
-<sub>Contributions this year appear here after the first refresh.</sub>
+<sub>418 contributions on GitHub in 2026 so far, most of them in private repos.</sub>
 <!-- live:end -->
