@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" role="img" aria-label="studge.in: My portfolio, writing and everything I build under Studge.">
+<title>studge.in: My portfolio, writing and everything I build under Studge.</title>
+<style>.drift1{animation:d1 14s ease-in-out infinite}.drift2{animation:d2 18s ease-in-out infinite}
+@keyframes d1{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,30px)}}
+@keyframes d2{0%,100%{transform:translate(0,0)}50%{transform:translate(70px,-25px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A1020"/><stop offset="1" stop-color="#111D3A"/></linearGradient>
+  <radialGradient id="gGold"><stop offset="0" stop-color="#F2C468" stop-opacity=".32"/><stop offset="1" stop-color="#F2C468" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gBlue"><stop offset="0" stop-color="#4C6FFF" stop-opacity=".22"/><stop offset="1" stop-color="#4C6FFF" stop-opacity="0"/></radialGradient>
+  <linearGradient id="goldFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7D58C"/><stop offset="1" stop-color="#E0A84A"/></linearGradient>
+  <clipPath id="clip"><rect width="400" height="220" rx="22"/></clipPath>
+</defs>
+<g clip-path="url(#clip)" font-family="Inter,'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif">
+  <rect width="400" height="220" fill="url(#bg)"/>
+  <circle class="drift1" cx="344" cy="11" r="128" fill="url(#gGold)"/>
+  <circle class="drift2" cx="48" cy="231" r="136" fill="url(#gBlue)"/>
+  
+  <rect x="28" y="28" width="48" height="48" rx="13" fill="url(#goldFill)"/>
+  <g transform="translate(28,28)"><circle cx="24" cy="24" r="10.5" fill="none" stroke="#0B1324" stroke-width="2.8"/><ellipse cx="24" cy="24" rx="4.5" ry="10.5" fill="none" stroke="#0B1324" stroke-width="2.4"/><line x1="13.5" y1="24" x2="34.5" y2="24" stroke="#0B1324" stroke-width="2.4"/></g>
+  <path d="M352 44 L368 28 M356 28 L368 28 L368 40" fill="none" stroke="#8E9AB2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="28" y="114" font-size="25" font-weight="800" letter-spacing="-.4" fill="#FFFFFF">studge.in</text>
+  <text x="28" y="142" font-size="15" fill="#C5CEDF">My portfolio, writing and</text><text x="28" y="162" font-size="15" fill="#C5CEDF">everything I build under Studge.</text>
+  <rect x="28" y="176" width="81.65760000000002" height="26" rx="13" fill="#F2C468" fill-opacity="0.12"/><text x="68.8288" y="193" text-anchor="middle" font-size="12" font-weight="600" fill="#F2C468">Portfolio</text><rect x="117.65760000000002" y="176" width="49.9584" height="26" rx="13" fill="#FFFFFF" fill-opacity="0.06"/><text x="142.63680000000002" y="193" text-anchor="middle" font-size="12" font-weight="600" fill="#C5CEDF">Blog</text>
+</g>
+<rect x=".75" y=".75" width="398.5" height="218.5" rx="21.5" fill="none" stroke="#FFFFFF" stroke-opacity=".09" stroke-width="1.5"/>
+</svg>
