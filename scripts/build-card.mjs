@@ -33,6 +33,8 @@ const PALETTES = {
 const CFG0 = JSON.parse(await readFile(resolve(dirname(fileURLToPath(import.meta.url)), "..", "studge.config.json"), "utf8"));
 const P0 = PALETTES[(() => { const i = process.argv.indexOf("--palette"); return i >= 0 ? process.argv[i + 1] : CFG0.palette; })()] || PALETTES.mono;
 const C = { ...P0, bg2: P0.bg1, gold2: P0.gold, tile: "#FFFFFF" };
+// Shared accent colours (same as the hero code window)
+const SX = { violet: "#C792EA", sky: "#7DD3FC", pink: "#F9A8D4", green: "#86EFAC", amber: "#FBBF24", red: "#FF7A85" };
 const SANS = "Inter,'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif";
 const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace";
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -138,11 +140,14 @@ function renderCard(s, cfg) {
   const W = 1200, H = 430;
   const [moodLabel, moodNote] = MOODS[s.mood];
   const fmt = (n) => n.toLocaleString("en-US");
-  const tile = (x, y, label, big, unit, sub, delay, gold = false) => `
+  const FLAME = (x, y, col) => `<path transform="translate(${x},${y})" d="M8 0C9 4 13 6 13 11a5.5 5.5 0 0 1-11 0c0-2.4 1.2-3.8 2.6-5C4.8 8 6 9 7 9 6 6 7 3 8 0Z" fill="${col}"/>`;
+  const tile = (x, y, label, big, unit, sub, delay, gold = false, col = C.gold, icon = "") => `
   <g class="up" style="animation-delay:${delay}s">
     <rect x="${x}" y="${y}" width="252" height="126" rx="16" fill="${C.tile2}" stroke="${C.line}"/>
-    <text x="${x + 22}" y="${y + 34}" font-size="12" font-weight="600" letter-spacing="1.6" fill="${C.muted}">${label}</text>
-    <text x="${x + 22}" y="${y + 82}" font-size="${gold ? 32 : 42}" font-weight="800" letter-spacing="-1" fill="${gold ? C.gold : C.text}">${big}${unit ? `<tspan dx="8" font-size="15" font-weight="500" letter-spacing="0" fill="${C.soft}">${unit}</tspan>` : ""}</text>
+    <rect x="${x + 22}" y="${y + 16}" width="28" height="3" rx="1.5" fill="${col}"/>
+    <text x="${x + 22}" y="${y + 38}" font-size="12" font-weight="700" letter-spacing="1.6" fill="${col}">${label}</text>
+    ${icon}
+    <text x="${x + 22}" y="${y + 84}" font-size="${gold ? 32 : 42}" font-weight="800" letter-spacing="-1" fill="${gold ? col : C.text}">${big}${unit ? `<tspan dx="8" font-size="15" font-weight="500" letter-spacing="0" fill="${C.soft}">${unit}</tspan>` : ""}</text>
     <text x="${x + 22}" y="${y + 108}" font-size="13" fill="${C.muted}">${sub}</text>
   </g>`;
 
@@ -184,21 +189,22 @@ function renderCard(s, cfg) {
     <circle cx="${W - 48 - pw + 22}" cy="57" r="4" fill="${C.gold}"/>
     <text x="${W - 48 - pw + 36}" y="62" font-size="14" font-weight="600" fill="${C.gold}">${esc(pillText)}</text>
   </g>
-  ${tile(48, 112, "THIS WEEK", fmt(s.weekTotal), s.weekTotal === 1 ? "contribution" : "contributions", "last 7 days", 0.1)}
-  ${tile(316, 112, "STREAK", s.streak, s.streak === 1 ? "day" : "days", `best ${s.best} in the past year`, 0.2)}
-  ${tile(48, 256, `IN ${s.year}`, fmt(s.yearTotal), s.yearTotal === 1 ? "contribution" : "contributions", `since Jan 1, ${s.year}`, 0.3)}
-  ${tile(316, 256, "MOOD", moodLabel, "", moodNote, 0.4, true)}
+  ${tile(48, 112, "THIS WEEK", fmt(s.weekTotal), s.weekTotal === 1 ? "contribution" : "contributions", "last 7 days", 0.1, false, SX.sky)}
+  ${tile(316, 112, "STREAK", s.streak, s.streak === 1 ? "day" : "days", `best ${s.best} in the past year`, 0.2, false, SX.amber, FLAME(316 + 214, 112 + 20, SX.amber))}
+  ${tile(48, 256, `IN ${s.year}`, fmt(s.yearTotal), s.yearTotal === 1 ? "contribution" : "contributions", `since Jan 1, ${s.year}`, 0.3, false, SX.green)}
+  ${tile(316, 256, "MOOD", moodLabel, "", moodNote, 0.4, true, SX.pink)}
   <g class="up" style="animation-delay:.3s">
     <rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="16" fill="${C.tile2}" stroke="${C.line}"/>
     <text x="${PX + 28}" y="${PY + 40}" font-size="16" font-weight="700" fill="${C.text}">Last 30 days</text>
     <text x="${PX + PW - 28}" y="${PY + 40}" text-anchor="end" font-size="14" font-weight="600" fill="${C.soft}">${fmt(monthTotal)} contributions</text>
   </g>
   ${grid}
-  <path class="fade" d="${area}" fill="${C.gold}" fill-opacity=".12"/>
-  <path class="draw" d="${line}" fill="none" stroke="${C.gold}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/>
+  <linearGradient id="lineG" gradientUnits="userSpaceOnUse" x1="${cx0}" y1="0" x2="${cx1}" y2="0"><stop offset="0" stop-color="${SX.violet}"/><stop offset=".5" stop-color="${SX.sky}"/><stop offset="1" stop-color="${SX.green}"/></linearGradient>
+  <path class="fade" d="${area}" fill="url(#lineG)" fill-opacity=".14"/>
+  <path class="draw" d="${line}" fill="none" stroke="url(#lineG)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/>
   <g class="fade">
-    <circle class="ping" cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="5" fill="${C.gold}"/>
-    <circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="5.5" fill="${C.gold}" stroke="${C.bg1}" stroke-width="2.5"/>
+    <circle class="ping" cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="5" fill="${SX.green}"/>
+    <circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="5.5" fill="${SX.green}" stroke="${C.bg1}" stroke-width="2.5"/>
   </g>
   <text x="${cx0}" y="${PY + PH - 18}" font-size="12" fill="${C.muted}">${dShort(s.month[0].date)}</text>
   <text x="${cx1}" y="${PY + PH - 18}" text-anchor="end" font-size="12" fill="${C.muted}">Today</text>
@@ -232,7 +238,7 @@ function renderHero(cfg) {
   const rotating = words.map((w, i) => `<text class="w${i ? "" : " w0"}" style="animation-delay:${i * per}s" x="64" y="296" font-size="24" font-weight="700" fill="${C.gold}">${esc(w)}</text>`).join("");
 
   // Editor-style syntax colours for the code window
-  const K = "#C792EA", V = "#7DD3FC", KEY = "#F9A8D4", S = "#86EFAC", P = "#8A85AE", N = "#FBBF24";
+  const K = SX.violet, V = SX.sky, KEY = SX.pink, S = SX.green, P = "#8A85AE", N = SX.amber;
   const code = [
     [[K, "const "], [V, "lakshmi"], [P, " = {"]],
     [[KEY, "  role"], [P, ": "], [S, '"full stack dev"'], [P, ","]],
@@ -267,19 +273,19 @@ function renderHero(cfg) {
 // ---------- project cards ----------
 const ICONS = {
   cursor: `<path d="M17 13 L17 35 L22.5 29.5 L26.5 38 L30.5 36.2 L26.6 27.8 L34 27.8 Z" fill="${C.ink}" stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round"/>`,
-  lock: `<rect x="14" y="22" width="20" height="15" rx="3.5" fill="${C.ink}"/><path d="M18 22v-4a6 6 0 0 1 12 0v4" fill="none" stroke="${C.ink}" stroke-width="3.2"/><circle cx="24" cy="29" r="2.4" fill="${C.gold}"/>`,
+  lock: `<rect x="14" y="22" width="20" height="15" rx="3.5" fill="${C.ink}"/><path d="M18 22v-4a6 6 0 0 1 12 0v4" fill="none" stroke="${C.ink}" stroke-width="3.2"/><circle cx="24" cy="29" r="2.4" fill="__PC__"/>`,
   globe: `<circle cx="24" cy="24" r="10.5" fill="none" stroke="${C.ink}" stroke-width="2.8"/><ellipse cx="24" cy="24" rx="4.5" ry="10.5" fill="none" stroke="${C.ink}" stroke-width="2.4"/><line x1="13.5" y1="24" x2="34.5" y2="24" stroke="${C.ink}" stroke-width="2.4"/>`,
 };
 function renderProject(p) {
-  const W = 400, H = 220;
+  const W = 400, H = 220, pc = p.color || C.gold;
   let x = 28;
   const chips = p.tags.map((t, i) => {
-    const w = textW(t, 12) + 24, out = `<rect x="${x}" y="176" width="${w}" height="26" rx="13" fill="${i ? "#FFFFFF" : C.gold}" fill-opacity="${i ? 0.05 : 0.14}"/><text x="${x + w / 2}" y="193" text-anchor="middle" font-size="12" font-weight="600" fill="${i ? C.soft : C.gold}">${esc(t)}</text>`;
+    const w = textW(t, 12) + 24, out = `<rect x="${x}" y="176" width="${w}" height="26" rx="13" fill="${i ? "#FFFFFF" : pc}" fill-opacity="${i ? 0.05 : 0.15}"/><text x="${x + w / 2}" y="193" text-anchor="middle" font-size="12" font-weight="600" fill="${i ? C.soft : pc}">${esc(t)}</text>`;
     x += w + 8; return out;
   }).join("");
   const body = `
-  <rect x="28" y="28" width="48" height="48" rx="13" fill="url(#goldFill)"/>
-  <g transform="translate(28,28)">${ICONS[p.icon] || ICONS.globe}</g>
+  <rect x="28" y="28" width="48" height="48" rx="13" fill="${pc}"/>
+  <g transform="translate(28,28)">${(ICONS[p.icon] || ICONS.globe).replaceAll("__PC__", pc)}</g>
   <path d="M352 44 L368 28 M356 28 L368 28 L368 40" fill="none" stroke="${C.muted}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="28" y="114" font-size="25" font-weight="800" letter-spacing="-.4" fill="${C.text}">${esc(p.name)}</text>
   ${p.lines.map((l, i) => `<text x="28" y="${142 + i * 20}" font-size="15" fill="${C.soft}">${esc(l)}</text>`).join("")}
@@ -295,7 +301,7 @@ function renderStack(cfg) {
   let x = Math.max(196, 196 + (W - 40 - 196 - total) / 2);
   const chips = cfg.stack.map((t) => {
     const w = textW(t.name, 15, 500) + 44;
-    const out = `<rect x="${x}" y="26" width="${w}" height="40" rx="20" fill="#FFFFFF" fill-opacity=".045" stroke="#FFFFFF" stroke-opacity=".08"/><circle cx="${x + 20}" cy="46" r="4" fill="${C.muted}"/><text x="${x + 32}" y="51" font-size="15" font-weight="500" fill="${C.text}">${esc(t.name)}</text>`;
+    const out = `<rect x="${x}" y="26" width="${w}" height="40" rx="20" fill="#FFFFFF" fill-opacity=".045" stroke="#FFFFFF" stroke-opacity=".08"/><circle cx="${x + 20}" cy="46" r="5" fill="${t.color || C.muted}"/><text x="${x + 32}" y="51" font-size="15" font-weight="500" fill="${C.text}">${esc(t.name)}</text>`;
     x += w + 10; return out;
   }).join("");
   const body = `<text x="44" y="52" font-size="12" font-weight="700" letter-spacing="2.4" fill="${C.gold}">MY TOOLKIT</text>${chips}`;

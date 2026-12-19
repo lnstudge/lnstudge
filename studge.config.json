@@ -26,7 +26,8 @@
       "tags": [
         "Browser extension",
         "JavaScript"
-      ]
+      ],
+      "color": "#7DD3FC"
     },
     {
       "slug": "studge-pass",
@@ -40,7 +41,8 @@
       "tags": [
         "Rust",
         "Open source"
-      ]
+      ],
+      "color": "#FBBF24"
     },
     {
       "slug": "studge-in",
@@ -54,7 +56,8 @@
       "tags": [
         "Portfolio",
         "Blog"
-      ]
+      ],
+      "color": "#C792EA"
     }
   ],
   "stack": [
@@ -76,7 +79,7 @@
     },
     {
       "name": "PHP",
-      "color": "#7A86B8"
+      "color": "#7A86C9"
     },
     {
       "name": "HTML",
@@ -84,7 +87,7 @@
     },
     {
       "name": "CSS",
-      "color": "#9B6BD6"
+      "color": "#663399"
     }
   ],
   "links": [
