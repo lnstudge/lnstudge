@@ -4,10 +4,10 @@
 @keyframes d1{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,30px)}}
 @keyframes d2{0%,100%{transform:translate(0,0)}50%{transform:translate(70px,-25px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0D1117"/><stop offset="1" stop-color="#0D1117"/></linearGradient>
-  <radialGradient id="gGold"><stop offset="0" stop-color="#F0F6FC" stop-opacity=".32"/><stop offset="1" stop-color="#F0F6FC" stop-opacity="0"/></radialGradient>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E0D16"/><stop offset="1" stop-color="#0E0D16"/></linearGradient>
+  <radialGradient id="gGold"><stop offset="0" stop-color="#8B7CF6" stop-opacity=".32"/><stop offset="1" stop-color="#8B7CF6" stop-opacity="0"/></radialGradient>
   <radialGradient id="gBlue"><stop offset="0" stop-color="#4C6FFF" stop-opacity=".22"/><stop offset="1" stop-color="#4C6FFF" stop-opacity="0"/></radialGradient>
-  <linearGradient id="goldFill"><stop offset="0" stop-color="#F0F6FC"/></linearGradient>
+  <linearGradient id="goldFill"><stop offset="0" stop-color="#8B7CF6"/></linearGradient>
   <clipPath id="clip"><rect width="400" height="220" rx="22"/></clipPath>
 </defs>
 <g clip-path="url(#clip)" font-family="Inter,'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif">
@@ -15,11 +15,11 @@
   
   
   <rect x="28" y="28" width="48" height="48" rx="13" fill="url(#goldFill)"/>
-  <g transform="translate(28,28)"><rect x="14" y="22" width="20" height="15" rx="3.5" fill="#0D1117"/><path d="M18 22v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#0D1117" stroke-width="3.2"/><circle cx="24" cy="29" r="2.4" fill="#FFFFFF"/></g>
-  <path d="M352 44 L368 28 M356 28 L368 28 L368 40" fill="none" stroke="#8B949E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="28" y="114" font-size="25" font-weight="800" letter-spacing="-.4" fill="#F0F6FC">Studge Pass</text>
-  <text x="28" y="142" font-size="15" fill="#C9D1D9">Open-source password and passkey</text><text x="28" y="162" font-size="15" fill="#C9D1D9">manager, end-to-end encrypted.</text>
-  <rect x="28" y="176" width="53.20320000000001" height="26" rx="13" fill="#FFFFFF" fill-opacity="0.1"/><text x="54.601600000000005" y="193" text-anchor="middle" font-size="12" font-weight="600" fill="#F0F6FC">Rust</text><rect x="89.20320000000001" y="176" width="98.63040000000002" height="26" rx="13" fill="#FFFFFF" fill-opacity="0.05"/><text x="138.5184" y="193" text-anchor="middle" font-size="12" font-weight="600" fill="#C9D1D9">Open source</text>
+  <g transform="translate(28,28)"><rect x="14" y="22" width="20" height="15" rx="3.5" fill="#0E0D16"/><path d="M18 22v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#0E0D16" stroke-width="3.2"/><circle cx="24" cy="29" r="2.4" fill="#8B7CF6"/></g>
+  <path d="M352 44 L368 28 M356 28 L368 28 L368 40" fill="none" stroke="#8A85AE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="28" y="114" font-size="25" font-weight="800" letter-spacing="-.4" fill="#F2F0FF">Studge Pass</text>
+  <text x="28" y="142" font-size="15" fill="#C9C4EE">Open-source password and passkey</text><text x="28" y="162" font-size="15" fill="#C9C4EE">manager, end-to-end encrypted.</text>
+  <rect x="28" y="176" width="53.20320000000001" height="26" rx="13" fill="#8B7CF6" fill-opacity="0.14"/><text x="54.601600000000005" y="193" text-anchor="middle" font-size="12" font-weight="600" fill="#8B7CF6">Rust</text><rect x="89.20320000000001" y="176" width="98.63040000000002" height="26" rx="13" fill="#FFFFFF" fill-opacity="0.05"/><text x="138.5184" y="193" text-anchor="middle" font-size="12" font-weight="600" fill="#C9C4EE">Open source</text>
 </g>
-<rect x=".75" y=".75" width="398.5" height="218.5" rx="21.5" fill="none" stroke="#30363D" stroke-width="1.5"/>
+<rect x=".75" y=".75" width="398.5" height="218.5" rx="21.5" fill="none" stroke="#2C2A45" stroke-width="1.5"/>
 </svg>

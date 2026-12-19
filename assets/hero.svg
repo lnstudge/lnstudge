@@ -15,10 +15,10 @@
 .cur{animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0D1117"/><stop offset="1" stop-color="#0D1117"/></linearGradient>
-  <radialGradient id="gGold"><stop offset="0" stop-color="#F0F6FC" stop-opacity=".32"/><stop offset="1" stop-color="#F0F6FC" stop-opacity="0"/></radialGradient>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E0D16"/><stop offset="1" stop-color="#0E0D16"/></linearGradient>
+  <radialGradient id="gGold"><stop offset="0" stop-color="#8B7CF6" stop-opacity=".32"/><stop offset="1" stop-color="#8B7CF6" stop-opacity="0"/></radialGradient>
   <radialGradient id="gBlue"><stop offset="0" stop-color="#4C6FFF" stop-opacity=".22"/><stop offset="1" stop-color="#4C6FFF" stop-opacity="0"/></radialGradient>
-  <linearGradient id="goldFill"><stop offset="0" stop-color="#F0F6FC"/></linearGradient>
+  <linearGradient id="goldFill"><stop offset="0" stop-color="#8B7CF6"/></linearGradient>
   <clipPath id="clip"><rect width="1200" height="340" rx="22"/></clipPath>
 </defs>
 <g clip-path="url(#clip)" font-family="Inter,'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif">
@@ -27,24 +27,24 @@
   <defs><pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#FFFFFF" fill-opacity=".07"/></pattern></defs>
   <rect width="1200" height="340" fill="url(#dots)"/>
   <g class="up"><g transform="translate(64,50) scale(0.9166666666666666)">
-  <rect width="48" height="48" rx="12" fill="#FFFFFF"/>
-  <path d="M33.5 14.5A13 13 0 1 0 37 24" fill="none" stroke="#0D1117" stroke-width="4.5" stroke-linecap="round"/>
-  <text x="24" y="31" text-anchor="middle" font-size="20" font-weight="800" fill="#0D1117" font-family="Inter,'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif">S</text>
+  <rect width="48" height="48" rx="12" fill="#F2F0FF"/>
+  <path d="M33.5 14.5A13 13 0 1 0 37 24" fill="none" stroke="#0E0D16" stroke-width="4.5" stroke-linecap="round"/>
+  <text x="24" y="31" text-anchor="middle" font-size="20" font-weight="800" fill="#0E0D16" font-family="Inter,'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif">S</text>
 </g>
-    <text x="122" y="80" font-size="15" font-weight="800" letter-spacing="5" fill="#F0F6FC">STUDGE</text></g>
-  <g class="up" style="animation-delay:.12s"><text x="62" y="164" font-size="58" font-weight="800" letter-spacing="-1.5" fill="#F0F6FC">Lakshmi Narayanan S</text></g>
+    <text x="122" y="80" font-size="15" font-weight="800" letter-spacing="5" fill="#8B7CF6">STUDGE</text></g>
+  <g class="up" style="animation-delay:.12s"><text x="62" y="164" font-size="58" font-weight="800" letter-spacing="-1.5" fill="#F2F0FF">Lakshmi Narayanan S</text></g>
   <rect class="bar" x="64" y="186" width="84" height="5" rx="2.5" fill="url(#goldFill)"/>
-  <g class="up" style="animation-delay:.25s"><text x="64" y="230" font-size="20" font-weight="500" fill="#C9D1D9">Full stack developer<tspan fill="#F0F6FC" dx="10" dy="0">·</tspan><tspan dx="10">Technical consultant<tspan fill="#F0F6FC" dx="10" dy="0">·</tspan><tspan dx="10">Technical writer</tspan></tspan></text></g>
-  <text x="64" y="266" font-size="12" font-weight="700" letter-spacing="2.4" fill="#8B949E">CURRENTLY BUILDING</text>
-  <text class="w w0" style="animation-delay:0s" x="64" y="296" font-size="24" font-weight="700" fill="#F0F6FC">HoverCSS</text><text class="w" style="animation-delay:3s" x="64" y="296" font-size="24" font-weight="700" fill="#F0F6FC">Studge Pass</text><text class="w" style="animation-delay:6s" x="64" y="296" font-size="24" font-weight="700" fill="#F0F6FC">studge.in</text>
+  <g class="up" style="animation-delay:.25s"><text x="64" y="230" font-size="20" font-weight="500" fill="#C9C4EE">Full stack developer<tspan fill="#8B7CF6" dx="10" dy="0">·</tspan><tspan dx="10">Technical consultant<tspan fill="#8B7CF6" dx="10" dy="0">·</tspan><tspan dx="10">Technical writer</tspan></tspan></text></g>
+  <text x="64" y="266" font-size="12" font-weight="700" letter-spacing="2.4" fill="#8A85AE">CURRENTLY BUILDING</text>
+  <text class="w w0" style="animation-delay:0s" x="64" y="296" font-size="24" font-weight="700" fill="#8B7CF6">HoverCSS</text><text class="w" style="animation-delay:3s" x="64" y="296" font-size="24" font-weight="700" fill="#8B7CF6">Studge Pass</text><text class="w" style="animation-delay:6s" x="64" y="296" font-size="24" font-weight="700" fill="#8B7CF6">studge.in</text>
   <g class="float">
-    <rect x="808" y="58" width="340" height="232" rx="18" fill="#161B22" stroke="#30363D"/>
-    <circle cx="832" cy="82" r="5" fill="#30363D"/><circle cx="850" cy="82" r="5" fill="#30363D"/><circle cx="868" cy="82" r="5" fill="#30363D"/>
-    <text x="1128" y="87" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#8B949E">studge.ts</text>
+    <rect x="808" y="58" width="340" height="232" rx="18" fill="#171624" stroke="#2C2A45"/>
+    <circle cx="832" cy="82" r="5" fill="#2C2A45"/><circle cx="850" cy="82" r="5" fill="#2C2A45"/><circle cx="868" cy="82" r="5" fill="#2C2A45"/>
+    <text x="1128" y="87" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#8A85AE">studge.ts</text>
     <line x1="808" x2="1148" y1="100" y2="100" stroke="#FFFFFF" stroke-opacity=".07"/>
-    <text x="836" y="128" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#8B949E">const </tspan><tspan fill="#F0F6FC">lakshmi</tspan><tspan fill="#8B949E"> = {</tspan></text><text x="836" y="152" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#8B949E">  role: </tspan><tspan fill="#F0F6FC">&quot;full stack dev&quot;</tspan><tspan fill="#8B949E">,</tspan></text><text x="836" y="176" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#8B949E">  brand: </tspan><tspan fill="#F0F6FC">&quot;Studge&quot;</tspan><tspan fill="#8B949E">,</tspan></text><text x="836" y="200" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#8B949E">  shipping: [</tspan><tspan fill="#F0F6FC">&quot;HoverCSS&quot;</tspan><tspan fill="#8B949E">,</tspan></text><text x="836" y="224" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#F0F6FC">             &quot;Studge Pass&quot;</tspan><tspan fill="#8B949E">],</tspan></text><text x="836" y="248" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#8B949E">  coffee: </tspan><tspan fill="#C9D1D9">Infinity</tspan></text><text x="836" y="272" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#8B949E">};</tspan></text>
-    <rect class="cur" x="856" y="259" width="9" height="17" rx="1.5" fill="#F0F6FC"/>
+    <text x="836" y="128" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#8A85AE">const </tspan><tspan fill="#F2F0FF">lakshmi</tspan><tspan fill="#C9C4EE"> = {</tspan></text><text x="836" y="152" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#C9C4EE">  role: </tspan><tspan fill="#8B7CF6">&quot;full stack dev&quot;</tspan><tspan fill="#C9C4EE">,</tspan></text><text x="836" y="176" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#C9C4EE">  brand: </tspan><tspan fill="#8B7CF6">&quot;Studge&quot;</tspan><tspan fill="#C9C4EE">,</tspan></text><text x="836" y="200" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#C9C4EE">  shipping: [</tspan><tspan fill="#8B7CF6">&quot;HoverCSS&quot;</tspan><tspan fill="#C9C4EE">,</tspan></text><text x="836" y="224" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#8B7CF6">             &quot;Studge Pass&quot;</tspan><tspan fill="#C9C4EE">],</tspan></text><text x="836" y="248" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#C9C4EE">  coffee: </tspan><tspan fill="#F2F0FF">Infinity</tspan></text><text x="836" y="272" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve"><tspan fill="#C9C4EE">};</tspan></text>
+    <rect class="cur" x="856" y="259" width="9" height="17" rx="1.5" fill="#8B7CF6"/>
   </g>
 </g>
-<rect x=".75" y=".75" width="1198.5" height="338.5" rx="21.5" fill="none" stroke="#30363D" stroke-width="1.5"/>
+<rect x=".75" y=".75" width="1198.5" height="338.5" rx="21.5" fill="none" stroke="#2C2A45" stroke-width="1.5"/>
 </svg>
