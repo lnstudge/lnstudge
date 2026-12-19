@@ -1,0 +1,10 @@
+{
+  "username": "lnstudge",
+  "status": "shipping HoverCSS",
+  "weeklyGoal": 30,
+  "shipped": [
+    { "name": "HoverCSS", "url": "https://hovercss.com" },
+    { "name": "Studge Pass", "url": "https://github.com/lnstudge/Studge-Pass" },
+    { "name": "studge.in", "url": "https://studge.in" }
+  ]
+}
