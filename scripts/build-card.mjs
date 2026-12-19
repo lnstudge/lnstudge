@@ -165,6 +165,7 @@ function renderCard(s, cfg) {
   const dShort = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   const grid = [0, 0.5, 1].map((f) => `<line x1="${cx0}" x2="${cx1}" y1="${(cy1 - f * (cy1 - cy0)).toFixed(1)}" y2="${(cy1 - f * (cy1 - cy0)).toFixed(1)}" stroke="#FFFFFF" stroke-opacity="${f ? 0.05 : 0.1}"/>`).join("");
 
+  const LIVE = "#4ADE80"; // green "live" status
   const pillText = `Now shipping ${cfg.status}`;
   const pw = textW(pillText, 14) + 52;
   const updated = new Date(s.date + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -184,10 +185,10 @@ function renderCard(s, cfg) {
   <text x="104" y="54" font-size="21" font-weight="700" fill="${C.text}">Live activity</text>
   <text x="104" y="76" font-size="13" fill="${C.muted}">@${esc(cfg.username)} on GitHub</text>
   <g class="up" style="animation-delay:.2s">
-    <rect x="${W - 48 - pw}" y="38" width="${pw}" height="38" rx="19" fill="#FFFFFF" fill-opacity=".05" stroke="${C.line}"/>
-    <circle class="ping" cx="${W - 48 - pw + 22}" cy="57" r="4" fill="${C.gold}"/>
-    <circle cx="${W - 48 - pw + 22}" cy="57" r="4" fill="${C.gold}"/>
-    <text x="${W - 48 - pw + 36}" y="62" font-size="14" font-weight="600" fill="${C.gold}">${esc(pillText)}</text>
+    <rect x="${W - 48 - pw}" y="38" width="${pw}" height="38" rx="19" fill="${LIVE}" fill-opacity=".1" stroke="${LIVE}" stroke-opacity=".45"/>
+    <circle class="ping" cx="${W - 48 - pw + 22}" cy="57" r="4" fill="${LIVE}"/>
+    <circle cx="${W - 48 - pw + 22}" cy="57" r="4" fill="${LIVE}"/>
+    <text x="${W - 48 - pw + 36}" y="62" font-size="14" font-weight="600" fill="${LIVE}">${esc(pillText)}</text>
   </g>
   ${tile(48, 112, "THIS WEEK", fmt(s.weekTotal), s.weekTotal === 1 ? "contribution" : "contributions", "last 7 days", 0.1, false, SX.sky)}
   ${tile(316, 112, "STREAK", s.streak, s.streak === 1 ? "day" : "days", `best ${s.best} in the past year`, 0.2, false, SX.amber, FLAME(316 + 214, 112 + 20, SX.amber))}
