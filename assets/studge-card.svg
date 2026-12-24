@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-label="Live GitHub activity for @lnstudge">
-<title>Live GitHub activity for @lnstudge</title><desc>110 contributions in the last 7 days, 6-day streak (best 6), 477 contributions in 2026. Mood: On fire. Now shipping HoverCSS.</desc>
+<title>Live GitHub activity for @lnstudge</title><desc>136 contributions in the last 7 days, 7-day streak (best 7), 503 contributions in 2026. Mood: On fire. Now shipping HoverCSS.</desc>
 <style>.drift1{animation:d1 14s ease-in-out infinite}.drift2{animation:d2 18s ease-in-out infinite}
 @keyframes d1{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,30px)}}
 @keyframes d2{0%,100%{transform:translate(0,0)}50%{transform:translate(70px,-25px)}}
@@ -40,7 +40,7 @@
     <rect x="70" y="128" width="28" height="3" rx="1.5" fill="#7DD3FC"/>
     <text x="70" y="150" font-size="12" font-weight="700" letter-spacing="1.6" fill="#7DD3FC">THIS WEEK</text>
     
-    <text x="70" y="196" font-size="42" font-weight="800" letter-spacing="-1" fill="#F2F0FF">110<tspan dx="8" font-size="15" font-weight="500" letter-spacing="0" fill="#C9C4EE">contributions</tspan></text>
+    <text x="70" y="196" font-size="42" font-weight="800" letter-spacing="-1" fill="#F2F0FF">136<tspan dx="8" font-size="15" font-weight="500" letter-spacing="0" fill="#C9C4EE">contributions</tspan></text>
     <text x="70" y="220" font-size="13" fill="#A8A3C9">last 7 days</text>
   </g>
   
@@ -49,8 +49,8 @@
     <rect x="338" y="128" width="28" height="3" rx="1.5" fill="#FBBF24"/>
     <text x="338" y="150" font-size="12" font-weight="700" letter-spacing="1.6" fill="#FBBF24">STREAK</text>
     <path transform="translate(530,132)" d="M8 0C9 4 13 6 13 11a5.5 5.5 0 0 1-11 0c0-2.4 1.2-3.8 2.6-5C4.8 8 6 9 7 9 6 6 7 3 8 0Z" fill="#FBBF24"/>
-    <text x="338" y="196" font-size="42" font-weight="800" letter-spacing="-1" fill="#F2F0FF">6<tspan dx="8" font-size="15" font-weight="500" letter-spacing="0" fill="#C9C4EE">days</tspan></text>
-    <text x="338" y="220" font-size="13" fill="#A8A3C9">best 6 in the past year</text>
+    <text x="338" y="196" font-size="42" font-weight="800" letter-spacing="-1" fill="#F2F0FF">7<tspan dx="8" font-size="15" font-weight="500" letter-spacing="0" fill="#C9C4EE">days</tspan></text>
+    <text x="338" y="220" font-size="13" fill="#A8A3C9">best 7 in the past year</text>
   </g>
   
   <g class="up" style="animation-delay:0.3s">
@@ -58,7 +58,7 @@
     <rect x="70" y="272" width="28" height="3" rx="1.5" fill="#86EFAC"/>
     <text x="70" y="294" font-size="12" font-weight="700" letter-spacing="1.6" fill="#86EFAC">IN 2026</text>
     
-    <text x="70" y="340" font-size="42" font-weight="800" letter-spacing="-1" fill="#F2F0FF">477<tspan dx="8" font-size="15" font-weight="500" letter-spacing="0" fill="#C9C4EE">contributions</tspan></text>
+    <text x="70" y="340" font-size="42" font-weight="800" letter-spacing="-1" fill="#F2F0FF">503<tspan dx="8" font-size="15" font-weight="500" letter-spacing="0" fill="#C9C4EE">contributions</tspan></text>
     <text x="70" y="364" font-size="13" fill="#A8A3C9">since Jan 1, 2026</text>
   </g>
   
@@ -73,19 +73,19 @@
   <g class="up" style="animation-delay:.3s">
     <rect x="592" y="112" width="560" height="270" rx="16" fill="#171624" stroke="#2C2A45"/>
     <text x="620" y="152" font-size="16" font-weight="700" fill="#F2F0FF">Last 30 days</text>
-    <text x="1124" y="152" text-anchor="end" font-size="14" font-weight="600" fill="#C9C4EE">161 contributions</text>
+    <text x="1124" y="152" text-anchor="end" font-size="14" font-weight="600" fill="#C9C4EE">187 contributions</text>
   </g>
   <line x1="620" x2="1124" y1="336.0" y2="336.0" stroke="#FFFFFF" stroke-opacity="0.1"/><line x1="620" x2="1124" y1="262.0" y2="262.0" stroke="#FFFFFF" stroke-opacity="0.05"/><line x1="620" x2="1124" y1="188.0" y2="188.0" stroke="#FFFFFF" stroke-opacity="0.05"/>
   <linearGradient id="lineG" gradientUnits="userSpaceOnUse" x1="620" y1="0" x2="1124" y2="0"><stop offset="0" stop-color="#C792EA"/><stop offset=".5" stop-color="#7DD3FC"/><stop offset="1" stop-color="#86EFAC"/></linearGradient>
-  <path class="fade" d="M620,336 C622.9,336.0 631.6,336.0 637.4,336.0 C643.2,336.0 649.0,336.0 654.8,336.0 C660.6,336.0 666.3,336.0 672.1,336.0 C677.9,336.0 683.7,336.0 689.5,336.0 C695.3,336.0 701.1,336.0 706.9,336.0 C712.7,336.0 718.5,336.0 724.3,336.0 C730.1,336.0 735.9,336.0 741.7,336.0 C747.4,336.0 753.2,336.0 759.0,336.0 C764.8,336.0 770.6,336.0 776.4,336.0 C782.2,336.0 788.0,336.0 793.8,336.0 C799.6,336.0 805.4,336.0 811.2,336.0 C817.0,336.0 822.8,336.0 828.6,336.0 C834.3,336.0 840.1,336.0 845.9,336.0 C851.7,336.0 857.5,336.0 863.3,336.0 C869.1,330.3 874.9,309.9 880.7,301.7 C886.5,293.5 892.3,289.9 898.1,286.7 C903.9,283.4 909.7,278.4 915.4,282.4 C921.2,286.3 927.0,309.5 932.8,310.3 C938.6,311.0 944.4,291.7 950.2,286.7 C956.0,281.7 961.8,280.2 967.6,280.2 C973.4,280.2 979.2,279.2 985.0,286.7 C990.8,294.2 996.6,326.3 1002.3,325.3 C1008.1,324.2 1013.9,301.3 1019.7,280.2 C1025.5,259.1 1031.3,214.1 1037.1,198.7 C1042.9,183.4 1048.7,186.6 1054.5,188.0 C1060.3,189.4 1066.1,190.9 1071.9,207.3 C1077.7,223.7 1083.4,279.9 1089.2,286.7 C1095.0,293.5 1100.8,252.7 1106.6,248.1 C1112.4,243.4 1121.1,257.0 1124.0,258.8 L1124,336 L620,336 Z" fill="url(#lineG)" fill-opacity=".14"/>
-  <path class="draw" d="M620,336 C622.9,336.0 631.6,336.0 637.4,336.0 C643.2,336.0 649.0,336.0 654.8,336.0 C660.6,336.0 666.3,336.0 672.1,336.0 C677.9,336.0 683.7,336.0 689.5,336.0 C695.3,336.0 701.1,336.0 706.9,336.0 C712.7,336.0 718.5,336.0 724.3,336.0 C730.1,336.0 735.9,336.0 741.7,336.0 C747.4,336.0 753.2,336.0 759.0,336.0 C764.8,336.0 770.6,336.0 776.4,336.0 C782.2,336.0 788.0,336.0 793.8,336.0 C799.6,336.0 805.4,336.0 811.2,336.0 C817.0,336.0 822.8,336.0 828.6,336.0 C834.3,336.0 840.1,336.0 845.9,336.0 C851.7,336.0 857.5,336.0 863.3,336.0 C869.1,330.3 874.9,309.9 880.7,301.7 C886.5,293.5 892.3,289.9 898.1,286.7 C903.9,283.4 909.7,278.4 915.4,282.4 C921.2,286.3 927.0,309.5 932.8,310.3 C938.6,311.0 944.4,291.7 950.2,286.7 C956.0,281.7 961.8,280.2 967.6,280.2 C973.4,280.2 979.2,279.2 985.0,286.7 C990.8,294.2 996.6,326.3 1002.3,325.3 C1008.1,324.2 1013.9,301.3 1019.7,280.2 C1025.5,259.1 1031.3,214.1 1037.1,198.7 C1042.9,183.4 1048.7,186.6 1054.5,188.0 C1060.3,189.4 1066.1,190.9 1071.9,207.3 C1077.7,223.7 1083.4,279.9 1089.2,286.7 C1095.0,293.5 1100.8,252.7 1106.6,248.1 C1112.4,243.4 1121.1,257.0 1124.0,258.8" fill="none" stroke="url(#lineG)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/>
+  <path class="fade" d="M620,336 C622.9,336.0 631.6,336.0 637.4,336.0 C643.2,336.0 649.0,336.0 654.8,336.0 C660.6,336.0 666.3,336.0 672.1,336.0 C677.9,336.0 683.7,336.0 689.5,336.0 C695.3,336.0 701.1,336.0 706.9,336.0 C712.7,336.0 718.5,336.0 724.3,336.0 C730.1,336.0 735.9,336.0 741.7,336.0 C747.4,336.0 753.2,336.0 759.0,336.0 C764.8,336.0 770.6,336.0 776.4,336.0 C782.2,336.0 788.0,336.0 793.8,336.0 C799.6,336.0 805.4,336.0 811.2,336.0 C817.0,336.0 822.8,336.0 828.6,336.0 C834.3,336.0 840.1,336.0 845.9,336.0 C851.7,330.6 857.5,311.5 863.3,303.8 C869.1,296.1 874.9,292.7 880.7,289.7 C886.5,286.7 892.3,282.0 898.1,285.7 C903.9,289.4 909.7,311.2 915.4,311.8 C921.2,312.5 927.0,294.4 932.8,289.7 C938.6,285.0 944.4,283.6 950.2,283.6 C956.0,283.6 961.8,282.6 967.6,289.7 C973.4,296.7 979.2,326.9 985.0,325.9 C990.8,324.9 996.6,303.4 1002.3,283.6 C1008.1,263.8 1013.9,221.6 1019.7,207.1 C1025.5,192.7 1031.3,195.7 1037.1,197.1 C1042.9,198.4 1048.7,199.7 1054.5,215.2 C1060.3,230.6 1066.1,283.3 1071.9,289.7 C1077.7,296.1 1083.4,262.5 1089.2,253.4 C1095.0,244.4 1100.8,246.2 1106.6,235.3 C1112.4,224.4 1121.1,195.9 1124.0,188.0 L1124,336 L620,336 Z" fill="url(#lineG)" fill-opacity=".14"/>
+  <path class="draw" d="M620,336 C622.9,336.0 631.6,336.0 637.4,336.0 C643.2,336.0 649.0,336.0 654.8,336.0 C660.6,336.0 666.3,336.0 672.1,336.0 C677.9,336.0 683.7,336.0 689.5,336.0 C695.3,336.0 701.1,336.0 706.9,336.0 C712.7,336.0 718.5,336.0 724.3,336.0 C730.1,336.0 735.9,336.0 741.7,336.0 C747.4,336.0 753.2,336.0 759.0,336.0 C764.8,336.0 770.6,336.0 776.4,336.0 C782.2,336.0 788.0,336.0 793.8,336.0 C799.6,336.0 805.4,336.0 811.2,336.0 C817.0,336.0 822.8,336.0 828.6,336.0 C834.3,336.0 840.1,336.0 845.9,336.0 C851.7,330.6 857.5,311.5 863.3,303.8 C869.1,296.1 874.9,292.7 880.7,289.7 C886.5,286.7 892.3,282.0 898.1,285.7 C903.9,289.4 909.7,311.2 915.4,311.8 C921.2,312.5 927.0,294.4 932.8,289.7 C938.6,285.0 944.4,283.6 950.2,283.6 C956.0,283.6 961.8,282.6 967.6,289.7 C973.4,296.7 979.2,326.9 985.0,325.9 C990.8,324.9 996.6,303.4 1002.3,283.6 C1008.1,263.8 1013.9,221.6 1019.7,207.1 C1025.5,192.7 1031.3,195.7 1037.1,197.1 C1042.9,198.4 1048.7,199.7 1054.5,215.2 C1060.3,230.6 1066.1,283.3 1071.9,289.7 C1077.7,296.1 1083.4,262.5 1089.2,253.4 C1095.0,244.4 1100.8,246.2 1106.6,235.3 C1112.4,224.4 1121.1,195.9 1124.0,188.0" fill="none" stroke="url(#lineG)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/>
   <g class="fade">
-    <circle class="ping" cx="1124.0" cy="258.8" r="5" fill="#86EFAC"/>
-    <circle cx="1124.0" cy="258.8" r="5.5" fill="#86EFAC" stroke="#0E0D16" stroke-width="2.5"/>
+    <circle class="ping" cx="1124.0" cy="188.0" r="5" fill="#86EFAC"/>
+    <circle cx="1124.0" cy="188.0" r="5.5" fill="#86EFAC" stroke="#0E0D16" stroke-width="2.5"/>
   </g>
-  <text x="620" y="364" font-size="12" fill="#A8A3C9">Nov 24</text>
+  <text x="620" y="364" font-size="12" fill="#A8A3C9">Nov 25</text>
   <text x="1124" y="364" text-anchor="end" font-size="12" fill="#A8A3C9">Today</text>
-  <text x="48" y="408" font-size="12" fill="#A8A3C9">Updated Dec 23, 2026 · refreshes every 6 hours from GitHub</text>
+  <text x="48" y="408" font-size="12" fill="#A8A3C9">Updated Dec 24, 2026 · refreshes every 6 hours from GitHub</text>
   <text x="1130" y="409" text-anchor="end" font-size="15" font-weight="700" fill="#FBBF24">studge.in</text>
   <path d="M1138 408 L1149 397 M1141 397 L1149 397 L1149 405" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
